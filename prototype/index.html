@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>쇼미더부동산 프로토타입</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
+<style>
+/* VOICE: 작업용 대시보드 프로토타입. 정보구조 확인이 목적, 장식 최소.
+   IDEA: 신문 경제면 시세표처럼 숫자·기준일·출처가 늘 함께 붙는 한 장.
+   PICTURE: 지역 타일 지도(변동률 색)와 요약 카드.
+   COLOUR and TYPE: 흰 바탕·검정 글자, 상승 빨강·하락 파랑(국내 관행). Pretendard.
+   LAYOUT: 요약 → 지도·순위 → 선행 신호 → 국평 TOP10 → 출처. 화면 상단 탭으로 2차·이후·운영 화면 분리. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111);--bg2:light-dark(#f4f4f2,#1c1c1c);--ink:light-dark(#111,#eee);--mute:light-dark(#666,#9a9a9a);--line:light-dark(#e2e2de,#2e2e2e);--up:light-dark(#d42f2f,#ff6b6b);--down:light-dark(#2563c9,#6aa3ff);--g:#1f9d55;--y:#d9a400;--r:#d42f2f;--note:light-dark(#7a3fd0,#b998ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Pretendard,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.2}h2{font-size:19px}h3{font-size:15px}
+button,select{font:inherit;color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(3vw,14px)}
+header{border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}
+.hd{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding-block:12px}
+.brand b{font-size:20px}.brand span{color:var(--mute);margin-left:8px;font-size:13px}
+nav{display:flex;gap:4px;overflow-x:auto;margin-left:auto}
+nav a{flex:none;padding:8px 12px;border-radius:8px;text-decoration:none;color:var(--mute);font-size:14px;min-height:40px;display:flex;align-items:center}
+nav a.on{background:var(--ink);color:var(--bg)}
+.tools{display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--mute);padding-bottom:10px}
+.tools label{display:flex;gap:6px;align-items:center}
+select{padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);min-height:36px}
+.mock{background:#ffe9a8;color:#5a4300;padding:2px 8px;border-radius:99px;font-size:12px}
+section{padding:22px 0;border-bottom:1px solid var(--line)}
+.sh{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:baseline;margin-bottom:12px}
+.meta{font-size:12px;color:var(--mute)}
+.tag{font-size:11px;padding:1px 7px;border-radius:99px;border:1px solid var(--line);color:var(--mute);white-space:nowrap}
+.tag.api{border-color:#1f9d5566;color:var(--g)}.tag.calc{border-color:#d9a40088;color:#a77d00}
+.note{font-size:11px;color:var(--note);border:1px dashed var(--note);padding:1px 7px;border-radius:4px;white-space:nowrap}
+body:not(.notes) .note{display:none}
+.up{color:var(--up)}.down{color:var(--down)}
+.lede{padding:14px 16px;background:var(--bg2);border-radius:10px;margin-bottom:14px;display:flex;flex-direction:column;gap:6px}
+.lede .ai{display:flex;gap:8px;align-items:center;font-size:12px;font-weight:600}
+.lede .ai i{font-style:normal;background:var(--ink);color:var(--bg);border-radius:4px;padding:1px 6px;font-size:11px}
+.lede .txt{font-size:18px;line-height:1.5;font-weight:600}
+.lede .disc{font-size:11px;color:#888}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.card{border:1px solid var(--line);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:6px;background:var(--bg)}
+.card.pin{border:2px solid var(--ink)}
+.big{font-size:28px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pair{display:flex;gap:14px;flex-wrap:wrap}.pair>div{flex:1}
+.pair .big{font-size:24px}
+.spark{width:100%;height:36px;display:block}
+.row{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:none;padding:6px 12px;min-height:36px;cursor:pointer;font-size:13px}
+.seg button.on{background:var(--ink);color:var(--bg)}
+.mapgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+.mapside{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:24px;align-items:start}
+.tiles{display:grid;gap:3px;max-width:900px}
+.tile{aspect-ratio:1.6;border-radius:5px;padding:4px;font-size:11px;line-height:1.2;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;border:2px solid transparent}
+.tile b{font-size:12px;font-variant-numeric:tabular-nums}
+.tile.sel{border-color:var(--ink)}
+.tile.ph{background:var(--bg2);color:var(--mute);cursor:default;justify-content:center;align-items:center}
+.legend{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--mute);margin-top:8px}
+.legend i{height:8px;flex:1;max-width:160px;border-radius:4px;background:linear-gradient(90deg,hsl(215 70% 50%),hsl(215 70% 96%),hsl(4 75% 96%),hsl(4 75% 50%))}
+.rank{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.rank ol{margin:6px 0 0;padding-left:20px;font-size:14px}.rank li{padding:3px 0}
+.rank li span{float:right;font-variant-numeric:tabular-nums}
+.fig{position:relative;height:190px;margin-top:8px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.sig{display:flex;gap:6px;align-items:flex-start;font-size:13px}
+.dot{width:10px;height:10px;border-radius:50%;flex:none;margin-top:4px}
+.dot.g{background:var(--g)}.dot.y{background:var(--y)}.dot.r{background:var(--r)}
+.bars{display:flex;align-items:flex-end;gap:2px;height:44px}
+.bars i{flex:1;background:var(--mute);opacity:.55;border-radius:2px 2px 0 0}
+.bars i.last{opacity:1;background:var(--ink)}
+.bars i.prov{background:repeating-linear-gradient(45deg,var(--mute) 0 3px,transparent 3px 6px);opacity:1}
+.delay{background:#ffe1e1;color:#9b1c1c;font-size:11px;padding:1px 7px;border-radius:99px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:8px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:12px;color:var(--mute);font-weight:500}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.new{background:var(--up);color:#fff;font-size:11px;padding:1px 6px;border-radius:4px;margin-left:4px;white-space:nowrap}
+.scroll{overflow-x:auto}
+footer{padding:22px 0 40px;font-size:13px;color:var(--mute)}
+.view{display:none}.view.on{display:block}
+.slides{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}
+.slide{flex:none;width:min(300px,78vw);aspect-ratio:4/5;scroll-snap-align:start;border-radius:10px;background:#111;color:#fff;padding:18px;display:flex;flex-direction:column;gap:8px;font-size:13px}
+.slide h4{margin:0;font-size:20px;line-height:1.25}
+.slide .k{font-size:11px;opacity:.6}
+.slide .bigw{font-size:26px;font-weight:700}
+.slide .up{color:#ff7a7a}.slide .down{color:#7fb2ff}
+.slide ol{margin:0;padding-left:18px}
+pre{white-space:pre-wrap;background:var(--bg2);padding:14px;border-radius:10px;font:13px/1.6 Pretendard,system-ui,sans-serif;margin:0}
+.btn{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:8px 14px;min-height:40px;cursor:pointer}
+.gauge{position:relative;height:14px;border-radius:7px;background:linear-gradient(90deg,#2563c9 0 25%,#7fb2ff 25% 45%,#ccc 45% 55%,#f4a26b 55% 75%,#d42f2f 75%)}
+.gauge i{position:absolute;top:-5px;width:4px;height:24px;background:var(--ink);border-radius:2px}
+.comp{display:grid;grid-template-columns:8.5em 1fr 2.5em;gap:6px;align-items:center;font-size:13px;margin-top:6px}
+.comp div{height:8px;background:var(--bg2);border-radius:4px;overflow:hidden}.comp div i{display:block;height:100%;background:var(--mute)}
+.comp span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.ok{color:var(--g)}.fail{color:var(--r)}.wait{color:var(--mute)}
+@media(max-width:760px){.mapside{grid-template-columns:1fr}.tile{font-size:10px}.tile span{display:none}}
+@media(max-width:600px){.big{font-size:24px}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:2px 0;padding-inline-start:6.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;color:var(--mute);font-size:12px}.stack td:empty{display:none}}
+.how{margin-top:12px;font-size:14px}.how summary{cursor:pointer;color:var(--mute);min-height:32px}
+.how table{margin-top:8px}
+.tcard .big span{font-size:16px;font-weight:600}
+.drv{font-size:13px}
+.sigt{min-width:700px}
+.sigt th:first-child{width:26%}
+.sigt td.c{width:18%}
+.sigt tr.layer td{background:var(--bg2);font-size:12px;font-weight:600;color:var(--mute);padding:6px 8px}
+.sigt tr.ind{cursor:pointer}.sigt tr.ind:hover td{background:var(--bg2)}
+.sigt tr.ind td:first-child b::before{content:'▸ ';color:var(--mute)}
+.sigt tr.ind.open td:first-child b::before{content:'▾ '}
+.cell{display:flex;gap:6px;align-items:flex-start}
+.cell .v{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cell .d{font-size:12px;color:var(--mute);white-space:nowrap}
+.sub2{display:flex;flex-direction:column;gap:4px}
+.sigt tr.det td{background:var(--bg2);padding:12px}
+.mini{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.mini .fig{height:130px;margin-top:2px}
+.cards.rate{grid-template-columns:repeat(auto-fit,minmax(280px,1fr));margin-bottom:14px}
+.scards{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px;margin-top:12px}
+.scard{border:1px solid var(--line);border-radius:8px;padding:10px 12px;display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:2px 12px;align-items:center}
+.scard .sv{font-size:17px;font-weight:600;font-variant-numeric:tabular-nums}.scard .sv .meta{font-weight:400}
+.scard .ss .spark{height:26px}
+.scard .sm{grid-column:1/-1;font-size:12px}.scard .sig.sm .dot{width:8px;height:8px;margin-top:4px}
+.legend2{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:var(--mute);margin-top:10px}.legend2 span{display:flex;gap:5px;align-items:center}.legend2 .dot{margin:0}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body class="notes">
+<header><div class="wrap">
+  <div class="hd">
+    <div class="brand"><b>쇼미더부동산</b><span>부동산 흐름을 한눈에</span></div>
+    <nav id="nav">
+      <a href="#dashboard" data-v="dashboard">대시보드</a>
+      <a href="#posting" data-v="posting">주간 포스팅</a>
+      <a href="#ops" data-v="ops">운영 현황</a>
+      <a href="#sources" data-v="sources">데이터 출처</a>
+    </nav>
+  </div>
+  <div class="tools">
+    <span class="mock">목업 데이터 · 숫자와 단지명은 예시</span>
+    <label>관심 지역 <select id="pinSel"><option value="">없음</option></select></label>
+    <label><input type="checkbox" id="noteChk" checked> 기획 주석 보기 (기능 번호·우선순위)</label>
+  </div>
+</div></header>
+
+<main class="wrap">
+<!-- ============ 대시보드 ============ -->
+<div class="view" id="v-dashboard">
+  <section>
+    <div class="lede" id="lede"></div>
+    <div class="sh" style="margin:-6px 0 22px"><span class="meta" id="wkMeta"></span><span class="note">오늘의 AI 분석: F1 · P0 · Claude API 목업</span><details class="meta"><summary>AI 분석 규칙</summary>데이터를 다시 보여주는 게 아니라, AI가 오늘 꼭 알려주고 싶은 것 하나를 쉬운 말로 전한다. 코드가 "말할 거리" 후보를 모아 넘긴다: ① 이벤트(금통위 결과, 정책 발표) ② 흐름 변화(상승폭이 몇 주째 줄어듦, 연속 상승이 끊김, 하락하던 곳의 반등) ③ 구간 변화(온도 구간 이동). AI는 그중 가장 의미 있는 하나를 골라 한 줄로 쓴다. 다른 예: "몇 주째 커지던 서울 상승폭이 이번 주 처음 줄었어요. 오름세가 숨 고르기에 들어갔는지 볼 때예요." / "경기 시장 온도가 서늘함에서 중립으로 올라왔어요. 서울만의 열기가 경기로 넘어오는 모습이에요." 매일 후보를 확인하고, 새 후보가 생긴 날만 다시 만든다. 숫자가 후보에 있는 값인지, 예측·권유 표현(전망, 오를 것, 매수 등)이 없는지 코드로 검사하고, 실패하면 규칙 문장("서울 N주 연속 상승 · 상승폭 확대")으로 대체한다.</details></div>
+    <div class="sh"><h2>이번 주 변동률·추이</h2><span class="tag api">부동산원 API 직접</span><span class="tag calc">기간 누적: 지수로 계산</span><span class="note">F1 · P0</span></div>
+    <div class="row" style="margin-bottom:10px">
+      <div class="seg" id="kindSeg"><button data-k="sale" class="on">매매</button><button data-k="jeonse">전세</button></div>
+      <div class="seg" id="sumSpan"><button data-p="12" class="on">12주</button><button data-p="52">1년</button><button data-p="156">3년</button><button data-p="all">2012~</button></div>
+    </div>
+    <div class="cards" id="sumCards"></div>
+  </section>
+
+  <section>
+    <div class="sh"><h2>시장 온도</h2><span class="tag calc">조합 계산</span><span class="meta">지금 시장이 과거 10년 중 어느 정도로 뜨거운지. 현재 상태이며 예측 아님</span><span class="note">F10 · 1차로 당김 · 산출법 v0</span></div>
+    <div class="cards" id="tempCards"></div>
+    <details class="how"><summary>산출법 v0 보기</summary><div id="tempHow"></div></details>
+  </section>
+
+  <section>
+    <div class="sh"><h2>지역별 변동률</h2><span class="meta" id="mapMeta"></span><span class="tag api">부동산원 API 직접</span><span class="tag calc">누적: 지수로 계산</span><span class="note">F2 · P0 (누적 기간 P1)</span></div>
+    <div class="row" style="margin-bottom:10px">
+      <div class="seg" id="axisSeg"><button data-a="seoul" class="on">서울</button><button data-a="gi">경기·인천</button><button disabled style="opacity:.4" title="1차 이후">전국 (이후)</button></div>
+      <div class="seg" id="spanSeg"><button data-s="w" class="on">주간</button><button data-s="4">4주</button><button data-s="13">3개월</button><button data-s="26">6개월</button><button data-s="52">1년</button><button data-s="ytd">올해</button></div>
+    </div>
+    <div class="mapgrid">
+      <div>
+        <div class="tiles" id="tiles"></div>
+        <div class="legend">하락<i></i>상승 <span style="margin-left:8px">타일 지도는 위치 근사. 실제 구현은 시군구 경계 지도</span></div>
+      </div>
+      <div class="mapside">
+        <div class="rank" id="rank"></div>
+        <div><h3 id="detTitle"></h3><div class="meta" id="detSub"></div><div class="fig"><svg id="detChart"></svg></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sh"><h2>이번 주 국평 최고가 TOP 10</h2><span class="tag calc">실거래 API 조합 계산</span><span class="note">F3 · P0 (신고가 배지 P1)</span></div>
+    <div class="row" style="margin-bottom:6px">
+      <div class="seg" id="topSeg"><button data-a="seoul" class="on">서울</button><button data-a="gi">경기</button></div>
+      <span class="meta">전용 83~86㎡ · 최근 30일 계약 중 이번 주(11.29~12.05) 새로 공개된 거래 · 해제 거래 제외</span>
+    </div>
+    <div class="scroll"><table class="stack" id="topTbl"></table></div>
+  </section>
+
+  <section>
+    <div class="sh"><h2>선행 신호</h2><span class="meta">가격보다 먼저 움직이는 지표. 표의 행을 누르면 지역별 추이와 신호 규칙</span><span class="note">F4</span></div>
+    <div class="cards rate" id="rateCards"></div>
+    <div class="scroll"><table class="sigt" id="sigTbl"></table></div>
+    <div class="scards" id="natCards"></div>
+    <div class="legend2"><span><i class="dot g"></i>상승 우호</span><span><i class="dot y"></i>중립</span><span><i class="dot r"></i>하락 우호</span><span>신호는 공개 규칙으로 붙이며 종합 판단은 하지 않음</span></div>
+  </section>
+</div>
+
+
+<!-- ============ 주간 포스팅 ============ -->
+<div class="view" id="v-posting">
+  <section>
+    <div class="sh"><h2>이번 주 부동산 흐름 · 포스팅 미리보기</h2><span class="note">F9 · 2차 목표</span></div>
+    <p class="meta">대시보드와 같은 데이터로 자동 생성. 게시 기본값 금요일 08:00 · 캐러셀 5장(1080×1350) · 사람은 검수와 예약만 한다.</p>
+    <div class="slides" id="slides"></div>
+    <div class="row" style="margin:14px 0 8px"><h3>캡션 (자동 생성)</h3><button class="btn" id="copyBtn">캡션 복사</button></div>
+    <pre id="caption"></pre>
+  </section>
+</div>
+
+<!-- ============ 운영 현황 ============ -->
+<div class="view" id="v-ops">
+  <section>
+    <div class="sh"><h2>운영 현황</h2><span class="note">F6 자동 갱신 · F7 P1</span><span class="meta">마지막 확인 2026-12-05 07:00</span></div>
+    <div class="scroll"><table class="stack" id="opsTbl"></table></div>
+    <p class="meta" style="margin-top:10px">수집 실패 시 해당 카드에 '갱신 지연'을 표시하고 마지막 성공 데이터를 보여준다. 포스팅 재료(F9)는 실패가 하나라도 있으면 만들지 않고 운영자에게 알린다.</p>
+  </section>
+</div>
+
+<!-- ============ 데이터 출처 ============ -->
+<div class="view" id="v-sources">
+  <section>
+    <div class="sh"><h2>화면 항목별 데이터 출처</h2><span class="meta">API에서 바로 받는 값과, 받은 값을 조합해 만드는 값을 구분</span></div>
+    <div class="scroll"><table class="stack" id="srcTbl"></table></div>
+  </section>
+</div>
+
+<footer>
+  출처: 한국부동산원 R-ONE, 국토교통부 실거래가(공공데이터포털), 한국은행 ECOS, 국토교통부 미분양주택현황(KOSIS). 모든 카드에 기준일을 표시한다.<br>
+  이 페이지는 공개 통계를 모아 보여줄 뿐 투자 조언이 아닙니다. <span class="note">F5 · P0</span>
+</footer>
+</main>
+
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+let seed=20261203;const R=()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const pad=n=>String(n).padStart(2,'0');
+const LAST=new Date(2026,10,30);
+const W_ALL=[];for(let d=new Date(2012,4,7);d<=LAST;d.setDate(d.getDate()+7))W_ALL.push(new Date(d));
+const wl=(d,y)=>y?`${String(d.getFullYear()).slice(2)}.${pad(d.getMonth()+1)}`:`${d.getMonth()+1}.${pad(d.getDate())}`;
+const WEEKS=W_ALL.slice(-12).map(d=>wl(d));
+const YTD=W_ALL.filter(d=>d.getFullYear()===2026).length;
+const mlab=(endY,endM,n=12)=>[...Array(n)].map((_,i)=>{const d=new Date(endY,endM-1-(n-1-i),1);return `${String(d.getFullYear()).slice(2)}.${pad(d.getMonth()+1)}`});
+const sgn=v=>v>0?'▲':v<0?'▼':'–', cls=v=>v>0?'up':v<0?'down':'';
+const pct=(v,d=2)=>`${sgn(v)}${Math.abs(v).toFixed(d)}%`;
+const comma=n=>n.toLocaleString('ko-KR');
+const eok=m=>{const e=Math.floor(m/10000),r=m%10000;return `${e}억${r?' '+comma(r):''}`};
+const cum=(r,k)=>+((r.slice(-k).reduce((p,x)=>p*(1+x/100),1)-1)*100).toFixed(2);
+const path=(r,k)=>{let p=1;return r.slice(-k).map(x=>+((p*=1+x/100)-1)*100)};
+
+/* ---------- F1: 부동산원 주간 변동률. 2012-05~ 전체 시계열 (마지막 12주는 고정 목업) ---------- */
+const SUM12={
+  sale:{seoul:[.07,.08,.10,.09,.11,.12,.10,.12,.13,.11,.12,.15],gyeonggi:[.01,.02,.02,.03,.02,.04,.03,.04,.05,.04,.05,.05],incheon:[.03,.04,.05,.06,.05,.07,.08,.09,.08,.10,.10,.11],nation:[0,.01,.01,.01,.02,.02,.02,.02,.03,.02,.03,.03]},
+  jeonse:{seoul:[.05,.06,.06,.07,.07,.08,.08,.09,.09,.10,.10,.11],gyeonggi:[.03,.03,.04,.04,.05,.05,.05,.06,.06,.06,.07,.07],incheon:[.04,.05,.05,.06,.06,.06,.07,.07,.08,.08,.08,.09],nation:[.02,.02,.03,.03,.03,.04,.04,.04,.05,.05,.05,.05]}};
+const phase=d=>{const y=d.getFullYear()+d.getMonth()/12;return y<2013.6?0:y<2018?1:y<2021.9?2:y<2023.3?3:y<2024?4:y<2025?5:6};
+const TG={sale:{seoul:[-.05,.06,.22,-.30,.05,.08,.12],gyeonggi:[-.04,.04,.24,-.35,.03,.02,.04],incheon:[-.05,.03,.22,-.40,.04,0,.06],nation:[-.02,.04,.13,-.25,.02,0,.02]},
+  jeonse:{seoul:[.15,.10,.12,-.30,.10,.08,.08],gyeonggi:[.14,.08,.13,-.35,.09,.05,.05],incheon:[.12,.07,.12,-.38,.10,.06,.06],nation:[.10,.06,.08,-.25,.06,.04,.04]}};
+const SUM={};for(const k in TG){SUM[k]={};for(const a in TG[k]){let p=0;const r=W_ALL.map(d=>{p=p*.75+TG[k][a][phase(d)]*.25+(R()-.5)*.05;return +p.toFixed(2)});r.splice(-12,12,...SUM12[k][a]);if(k==='sale'&&a==='seoul')r[r.length-13]=-.01;SUM[k][a]=r}}
+
+/* ---------- F2: 시군구 주간 변동률 (60주) ---------- */
+const mk=b=>{const a=[];let p=b*.3;for(let i=0;i<60;i++){p=p*.8+b*(.2+.8*i/59)*.2+(R()-.5)*.05;a.push(+p.toFixed(2))}for(let i=48;i<60;i++)a[i]=+(b*(.55+.45*(i-48)/11)+(R()-.5)*.06).toFixed(2);a[59]=b;return a};
+const SEOUL=[['강북',4,0,-.01],['도봉',5,0,-.03],['노원',6,0,.01],['은평',1,1,.05],['서대문',2,1,.10],['종로',3,1,.09],['성북',4,1,.06],['동대문',5,1,.08],['중랑',6,1,.03],['강서',0,2,.07],['마포',1,2,.19],['용산',2,2,.21],['중구',3,2,.10],['성동',4,2,.27],['광진',5,2,.17],['강동',6,2,.18],['양천',0,3,.15],['영등포',1,3,.14],['동작',2,3,.16],['서초',3,3,.20],['강남',4,3,.22],['송파',5,3,.25],['구로',0,4,.04],['금천',1,4,.02],['관악',2,4,.05]].map(([n,x,y,b])=>({n,x,y,r:mk(b),g:'서울'}));
+const GI=[['파주',3,0,-.04],['양주',4,0,-.05],['동두천',5,0,-.08],['포천',6,0,-.06],['김포',2,1,0],['고양',3,1,.03],['의정부',4,1,-.02],['구리',5,1,.09],['남양주',6,1,.01],['인천 서구',1,2,.14],['인천 계양',2,2,.07],['부천',3,2,.02],['하남',5,2,.14],['광주',6,2,.05],['인천 중구',0,3,.02],['인천 동구',1,3,-.02],['인천 부평',2,3,.09],['광명',3,3,.18],['과천',4,3,.32],['성남',5,3,.24],['이천',6,3,-.04],['인천 미추홀',1,4,.08],['인천 남동',2,4,.10],['시흥',3,4,-.01],['안양',4,4,.10],['용인',5,4,.12],['여주',6,4,-.03],['인천 연수',1,5,.18],['안산',2,5,.02],['군포',3,5,.03],['의왕',4,5,.07],['수원',5,5,.08],['안성',6,5,-.06],['화성',3,6,.04],['오산',4,6,-.03],['평택',5,6,-.07]].map(([n,x,y,b])=>({n,x,y,r:mk(b),g:n.startsWith('인천')?'인천':'경기'}));
+GI.concat(SEOUL).forEach(o=>o.s=o.r.slice(-12));
+const REG={seoul:SEOUL,gi:GI};
+
+/* ---------- F4: 지표 ---------- */
+const VOL={seoul:[4100,4600,5200,5800,6400,7100,6900,6200,6600,7000,7400,4300],gyeonggi:[9800,10200,11000,11800,12500,13100,12600,12100,11900,11600,11800,7200],incheon:[2600,2700,2900,3100,3200,3400,3300,3200,3350,3500,3600,2100],nation:[38000,39500,42000,45000,47500,49800,48100,46000,45500,46200,47000,28500]};
+const UNS={seoul:[980,1010,1050,1020,990,1100,1080,1040,1000,970,950,930],gyeonggi:[10500,11200,11800,12100,11900,11500,11200,10800,10600,10900,11300,11600],incheon:[3100,3200,3300,3250,3150,3000,2900,2850,2800,2750,2700,2650],nation:[69000,70500,71800,72000,71000,69500,68200,67000,66100,65400,64800,64200]};
+const JR={seoul:[51.9,51.8,51.8,51.7,51.9,52.0,52.1,52.3,52.4,52.5,52.7,52.9],gyeonggi:[64.1,64.0,64.2,64.3,64.2,64.4,64.5,64.5,64.6,64.8,64.9,65.0],incheon:[67.6,67.5,67.4,67.4,67.3,67.3,67.2,67.3,67.2,67.1,67.1,67.0],nation:[66.0,66.0,66.1,66.1,66.2,66.2,66.3,66.3,66.4,66.4,66.5,66.6]};
+const SUP={seoul:[96.1,96.8,97.5,98.0,98.9,99.6,100.2,100.9,101.3,101.8,102.0,102.6],gyeonggi:[92.0,92.4,92.9,93.3,93.8,94.1,94.6,94.0,94.4,94.8,95.2,95.6],incheon:[91.0,91.5,91.9,92.4,92.8,93.0,93.5,93.9,94.0,94.4,94.7,95.1],nation:[89.5,89.8,90.2,90.5,90.9,91.1,91.4,91.7,91.9,92.2,92.4,92.7]};
+const BASE=[2.50,2.50,2.50,2.50,2.50,2.25,2.25,2.25,2.25,2.25,2.25,2.25];
+const MORT=[4.25,4.20,4.12,4.05,3.98,3.95,3.92,3.94,3.96,4.01,4.05,4.08];
+const HHL=[3.1,2.4,1.8,2.9,4.2,5.0,6.1,5.4,4.8,3.9,3.5,3.2];
+const PERMIT=[31,28,26,30,33,29,27,25,24,26,23,22];
+const add=(a,b)=>a.map((v,i)=>v+b[i]);
+
+/* ---------- F3 데이터 ---------- */
+const TOP={seoul:[['래미안원베일리','서초구 반포동',84.97,27,725000,'11.18','12.02',1],['아크로리버파크','서초구 반포동',84.95,19,685000,'11.22','12.04',0],['래미안퍼스티지','서초구 반포동',84.93,12,590000,'11.12','12.01',0],['반포자이','서초구 반포동',84.94,23,565000,'11.25','12.05',1],['래미안대치팰리스','강남구 대치동',84.97,15,520000,'11.09','12.01',0],['잠실엘스','송파구 잠실동',84.80,21,345000,'11.20','12.03',1],['리센츠','송파구 잠실동',84.99,9,338000,'11.15','12.02',0],['아크로서울포레스트','성동구 성수동',84.98,31,330000,'11.19','12.04',0],['마포래미안푸르지오','마포구 아현동',84.59,14,251000,'11.24','12.05',1],['경희궁자이','종로구 홍파동',84.84,8,248000,'11.11','11.30',0]],
+gi:[['과천푸르지오써밋','과천시 중앙동',84.90,18,245000,'11.21','12.03',1],['과천위버필드','과천시 원문동',84.97,22,232000,'11.14','12.01',0],['판교푸르지오월드마크','성남시 백현동',84.95,11,218000,'11.17','12.02',0],['파크뷰','성남시 정자동',84.80,20,198000,'11.23','12.04',1],['광교중흥에스클래스','수원시 이의동',84.99,41,172000,'11.10','11.30',0],['철산자이더헤리티지','광명시 철산동',84.93,25,148000,'11.26','12.05',1],['미사강변센트럴자이','하남시 망월동',84.98,13,132000,'11.13','12.01',0],['수지자이에디시온','용인시 성복동',84.98,7,121000,'11.16','12.02',0],['힐스테이트광교','수원시 하동',84.96,33,118000,'11.20','12.03',0],['킨텍스원시티','고양시 대화동',84.98,26,109000,'11.24','12.04',0]]};
+
+const st={kind:'sale',per:'12',axis:'seoul',span:'w',sel:'송파',top:'seoul',pin:'',open:new Set()};
+try{st.pin=localStorage.getItem('pin')||''}catch(e){}
+
+/* ---------- 그리기 ---------- */
+const spark=(v,col='currentColor')=>{const lo=Math.min(...v,0),hi=Math.max(...v,0),r=hi-lo||1;const p=v.map((x,i)=>`${(i/(v.length-1)*100).toFixed(2)},${(30-(x-lo)/r*28).toFixed(1)}`).join(' ');const z=30-(0-lo)/r*28;return `<svg class="spark" viewBox="0 0 100 32" preserveAspectRatio="none"><line x1="0" x2="100" y1="${z}" y2="${z}" stroke="var(--line)" vector-effect="non-scaling-stroke"/><polyline points="${p}" fill="none" stroke="${col}" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>`};
+const heat=(v,m)=>{const t=Math.max(-1,Math.min(1,v/m)),a=Math.abs(t),L=96-a*46;return [`hsl(${t>=0?4:215} ${t>=0?75:70}% ${L}%)`,L<62?'#fff':'#111']};
+const draws=new Map();const ro=new ResizeObserver(es=>es.forEach(e=>draws.get(e.target)?.()));
+function chart(svg,series,labels,{zero=true,dec=2}={}){
+  const draw=()=>{const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;const P={l:dec<0?44:38,r:8,t:8,b:20};
+    const all=series.flatMap(s=>s.v);let lo=Math.min(...all),hi=Math.max(...all);if(zero){lo=Math.min(lo,0);hi=Math.max(hi,0)}const pd=(hi-lo)*.15||.05;lo-=pd;hi+=pd;
+    const n=labels.length,x=i=>P.l+(W-P.l-P.r)*i/(n-1),y=v=>P.t+(H-P.t-P.b)*(hi-v)/(hi-lo);
+    const f=v=>dec<0?comma(Math.round(v)):v.toFixed(dec);let g='';
+    [lo+pd,(lo+hi)/2,hi-pd].forEach(t=>g+=`<line x1="${P.l}" x2="${W-P.r}" y1="${y(t)}" y2="${y(t)}" stroke="var(--line)"/><text x="${P.l-5}" y="${y(t)+4}" text-anchor="end" font-size="10" fill="var(--mute)">${f(t)}</text>`);
+    if(zero)g+=`<line x1="${P.l}" x2="${W-P.r}" y1="${y(0)}" y2="${y(0)}" stroke="var(--mute)" stroke-width=".6"/>`;
+    const step=Math.ceil(n/(W<420?3:5));for(let i=n-1;i>=0;i-=step)g+=`<text x="${x(i)}" y="${H-4}" text-anchor="${i===n-1?'end':'middle'}" font-size="10" fill="var(--mute)">${labels[i]}</text>`;
+    series.forEach(s=>{g+=`<polyline points="${s.v.map((v,i)=>x(i).toFixed(1)+','+y(v).toFixed(1)).join(' ')}" fill="none" stroke="${s.c}" stroke-width="${s.w||2}" ${s.d?'stroke-dasharray="4 4"':''}/>`});
+    const s0=series[0];g+=`<circle cx="${x(n-1)}" cy="${y(s0.v.at(-1))}" r="3.5" fill="${s0.c}"/>`;
+    svg.innerHTML=g};
+  draws.set(svg,draw);ro.observe(svg);draw();
+}
+
+/* ---------- 규칙 문장 ---------- */
+function streak(s){let n=0;for(let i=s.length-1;i>=0&&s[i]>0;i--)n++;return n}
+function headline(){const s=SUM.sale.seoul,top=[...SEOUL].sort((a,b)=>b.s[11]-a.s[11])[0];const d=s.at(-1)-s.at(-2);
+  return {short:`서울 ${streak(s)}주 연속 상승, 상승폭 ${d>0?'확대':d<0?'축소':'유지'}`,
+  long:`서울 아파트 매매가격이 ${streak(s)}주 연속 올랐고 상승폭은 지난주 ${s.at(-2).toFixed(2)}%에서 이번 주 ${s.at(-1).toFixed(2)}%로 ${d>0?'커졌다':d<0?'줄었다':'같았다'}. 올해 누적으로는 ${pct(cum(s,YTD))}. 서울에서는 ${top.n}구(${pct(top.s[11])})가 가장 많이 올랐다. 경기는 ${pct(SUM.sale.gyeonggi.at(-1))}. 시장 온도는 서울 ${TEMP[0].v} ${band(TEMP[0].v)}, 경기 ${TEMP[1].v} ${band(TEMP[1].v)}.`}}
+
+/* ---------- 온도 v0 ---------- */
+const band=v=>v<25?'차가움':v<45?'서늘함':v<55?'중립':v<75?'따뜻함':'과열';
+const COMP=[['가격 모멘텀','최근 4주 누적 변동률','R-ONE 주간 변동률','2012~','v0'],['매수 심리','매매수급지수','R-ONE 주간 수급지수','2012~','v0'],['거래량','최근 확정 월 거래량','국토부 실거래 건수','2006~','v0'],['대출 금리 부담','주담대 금리 (높을수록 낮은 점수)','ECOS','2001~','v0'],['미분양','미분양 호수 (많을수록 낮은 점수)','KOSIS','2007~','v0'],['신고가 비율','이번 달 거래 중 신고가 비율','실거래 누적 저장분','과거 데이터 채운 뒤','v1'],['전세가율','전세가율 변화','실거래 매칭 또는 R-ONE 월간','2012~','v1'],['가계대출','가계대출 증감','ECOS','2003~','v1']];
+const TEMP=[{n:'서울',c:[78,74,66,40,72],prev:64},{n:'경기',c:[54,48,57,40,43],prev:44},{n:'전국',c:[49,45,52,40,55],prev:48}].map(t=>{t.v=Math.round(t.c.reduce((s,x)=>s+x,0)/t.c.length);let p=t.v-14;t.h=[...Array(52)].map((_,i)=>{p+=(t.v-p)*.06+(R()-.5)*3;return i===50?t.prev:i===51?t.v:Math.round(p)});return t});
+function renderTemp(){
+  $('#tempCards').innerHTML=TEMP.map(t=>{const d=t.v-t.prev,mx=t.c.indexOf(Math.max(...t.c)),mn=t.c.indexOf(Math.min(...t.c));
+  return `<div class="card tcard"><div class="row"><h3>${t.n}</h3><span class="meta">지난주 ${t.prev} → <b class="${cls(d)}">${sgn(d)}${Math.abs(d)}</b></span></div><div class="big">${t.v} <span>${band(t.v)}</span></div><div class="gauge"><i style="left:calc(${t.v}% - 2px)"></i></div><div class="meta" style="display:flex;justify-content:space-between"><span>차가움 0</span><span>중립 50</span><span>과열 100</span></div>${spark(t.h.map(v=>v-50))}<div class="meta">최근 1년 온도 (가운데 선 = 50)</div><div class="drv">가장 끌어올린 요소 <b>${COMP[mx][0]} ${t.c[mx]}</b> · 가장 끌어내린 요소 <b>${COMP[mn][0]} ${t.c[mn]}</b></div>${t.c.map((p,i)=>`<div class="comp"><span>${COMP[i][0]}</span><div><i style="width:${p}%"></i></div><span>${p}</span></div>`).join('')}</div>`}).join('');
+  $('#tempHow').innerHTML=`<p class="meta">각 요소의 현재 값이 과거 10년 값 중 몇 번째 백분위인지(0~100) 구해 평균한다. 금리·미분양은 높을수록 시장을 식히므로 뒤집어서 넣는다. 구간: 0~25 차가움 · 25~45 서늘함 · 45~55 중립 · 55~75 따뜻함 · 75~100 과열. v0는 API로 과거 데이터를 바로 채울 수 있는 5개 요소만 쓰고, 나머지는 v1에서 추가한다.</p><div class="scroll"><table class="stack"><thead><tr><th>요소</th><th>쓰는 값</th><th>원천</th><th>과거 데이터</th><th>버전</th></tr></thead><tbody>${COMP.map(c=>`<tr><td>${c[0]}</td><td>${c[1]}</td><td>${c[2]}</td><td>${c[3]}</td><td>${c[4]}</td></tr>`).join('')}</tbody></table></div><p class="meta">고도화 후보: 요소별 가중치, 백분위 기간(5년·10년), 지역별 다른 기준, 과거 온도와 실제 가격 흐름 비교 화면.</p>`;
+}
+
+/* ---------- 오늘의 AI 분석 (목업) ----------
+   코드가 '오늘 말할 거리' 후보를 모아 넘기고, AI가 그중 가장 알려줄 만한 하나를 골라 쉬운 말로 쓴다.
+   후보 종류: 이벤트(금통위·정책 발표), 흐름 변화(상승폭 축소 연속·연속 상승 종료·반등), 구간 변화(온도 구간 이동) */
+const AI_TOPICS=()=>[
+  {type:'이벤트',when:'11.27',what:'금통위 기준금리 결정',result:`${BASE.at(-1).toFixed(2)}% 동결`,src:'ECOS'},
+  {type:'흐름 변화',what:'서울 상승폭',detail:`${SUM.sale.seoul.at(-2)}% → ${SUM.sale.seoul.at(-1)}%, ${streak(SUM.sale.seoul)}주 연속 상승`},
+  {type:'흐름 변화',what:'서울 하위 구',detail:[...SEOUL].sort((a,b)=>a.s[11]-b.s[11]).slice(0,2).map(r=>r.n+' '+r.s[11]).join(', ')},
+  {type:'구간 변화',what:'경기 온도',detail:`${TEMP[1].prev} → ${TEMP[1].v} (${band(TEMP[1].prev)} → ${band(TEMP[1].v)})`}];
+const AI_LINE='한국은행이 기준금리를 그대로 두면서 대출 부담은 달라진 게 없는데, 서울 아파트값은 오히려 오르는 속도를 높이고 있어요.';
+
+/* ---------- F1 ---------- */
+const allRegions=()=>[...SEOUL,...GI];
+function renderSum(){
+  const d=SUM[st.kind],per=st.per,k=per==='all'?W_ALL.length:+per;
+  const viz=a=>per==='12'?spark(a.slice(-12)):spark(path(a,k));
+  const vizLab=per==='12'?'최근 12주 주간 변동률':`${per==='all'?'2012.05 이후':per==='52'?'최근 1년':'최근 3년'} 누적 (지수 기준)`;
+  const cumLine=a=>per==='12'?'':`<div class="meta">${per==='all'?'2012.05 이후':per==='52'?'1년':'3년'} 누적 <b class="${cls(cum(a,k))}">${pct(cum(a,k),1)}</b> · 올해 ${pct(cum(a,YTD),2)}</div>`;
+  const ch=a=>+(a.at(-1)-a.at(-2)).toFixed(2);
+  const block=(lab,a)=>`<div><div class="meta">${lab}</div><div class="big ${cls(a.at(-1))}">${pct(a.at(-1))}</div><div class="meta">지난주 ${pct(a.at(-2))} · <span class="${cls(ch(a))}">${ch(a)?sgn(ch(a))+Math.abs(ch(a)).toFixed(2)+'%p':'변화 없음'}</span></div>${cumLine(a)}${viz(a)}</div>`;
+  const one=(name,a)=>`<div class="card"><div class="row"><h3>${name}</h3><span class="tag">주간</span></div>${block('이번 주',a)}<div class="meta">${vizLab}</div></div>`;
+  let pin='';const p=allRegions().find(r=>r.n===st.pin);
+  if(p&&st.kind==='sale')pin=`<div class="card pin"><div class="row"><h3>${p.g==='서울'?p.n+'구':p.n} <span class="meta">관심 지역</span></h3><span class="note">F8 · P2</span></div><div class="big ${cls(p.s[11])}">${pct(p.s[11])}</div><div class="meta">지난주 ${pct(p.s[10])} · 올해 ${pct(cum(p.r,YTD))}</div>${spark(p.s)}<div class="meta">브라우저에만 저장</div></div>`;
+  $('#sumCards').innerHTML=pin+one('서울',d.seoul)+`<div class="card"><div class="row"><h3>경기</h3><span class="tag">주간</span></div>${block('이번 주',d.gyeonggi)}<div class="meta">${vizLab}</div><div class="meta">* 인천 데이터 미반영</div></div>`+one('전국',d.nation);
+  /* 목업: 실제로는 R-ONE 수집 후 Claude API가 아래 AI_FACTS만 보고 한 줄을 쓰고, 숫자·금지어 검사를 통과한 문장을 저장해 둔다 */
+  $('#lede').innerHTML=`<div class="ai"><i>AI</i>오늘의 AI 분석</div><div class="txt">${AI_LINE}</div><div class="disc">공개 통계를 바탕으로 AI가 작성한 요약입니다 · 투자 조언이 아닙니다</div>`;
+}
+
+/* ---------- F2 ---------- */
+const spanK=()=>st.span==='w'?1:st.span==='ytd'?YTD:+st.span;
+const val=r=>st.span==='w'?r.s[11]:cum(r.r,spanK());
+const SPANLAB={w:'주간',4:'최근 4주',13:'최근 3개월',26:'최근 6개월',52:'최근 1년',ytd:'올해(1.05~)'};
+function renderMap(){
+  const list=REG[st.axis],k=spanK(),m={1:.3,4:1,13:2.5,26:4.5,52:8}[k]||7;
+  const cols=Math.max(...list.map(r=>r.x))+1;
+  const t=$('#tiles');t.style.gridTemplateColumns=`repeat(${cols},minmax(0,1fr))`;
+  let h=list.map(r=>{const v=val(r),[bg,fg]=heat(v,m);return `<div class="tile ${r.n===st.sel?'sel':''}" data-n="${r.n}" style="grid-column:${r.x+1};grid-row:${r.y+1};background:${bg};color:${fg}"><span>${r.n}</span><b>${v>0?'+':''}${v.toFixed(2)}</b></div>`}).join('');
+  if(st.axis==='gi')h+=`<div class="tile ph" style="grid-column:5;grid-row:3">서울</div>`;
+  t.innerHTML=h;
+  const sorted=[...list].sort((a,b)=>val(b)-val(a));const li=r=>`<li>${r.n}<span class="${cls(val(r))}">${pct(val(r))}</span></li>`;
+  $('#rank').innerHTML=`<div><h3 class="up">상승 TOP 5</h3><ol>${sorted.slice(0,5).map(li).join('')}</ol></div><div><h3 class="down">하락 TOP 5</h3><ol>${sorted.slice(-5).reverse().map(li).join('')}</ol></div>`;
+  $('#mapMeta').textContent=st.span==='w'?'2026-11-30 기준 · 12-03 발표':`${SPANLAB[st.span]} 누적 · 매매가격지수로 계산`;
+  const sel=list.find(r=>r.n===st.sel)||sorted[0];st.sel=sel.n;
+  $('#detTitle').textContent=`${sel.n} 추이`;
+  if(st.span==='w'||k<12){const avg=WEEKS.map((_,i)=>+(list.reduce((s,r)=>s+r.s[i],0)/list.length).toFixed(3));$('#detSub').textContent='최근 12주 주간 변동률(%) · 점선은 축 평균';chart($('#detChart'),[{v:sel.s,c:'var(--up)'},{v:avg,c:'var(--mute)',d:1}],WEEKS)}
+  else{const avg=path(list[0].r,k).map((_,i)=>list.reduce((s,r)=>s+path(r.r,k)[i],0)/list.length);$('#detSub').textContent=`${SPANLAB[st.span]} 누적 변동률(%) · 점선은 축 평균`;chart($('#detChart'),[{v:path(sel.r,k),c:'var(--up)'},{v:avg,c:'var(--mute)',d:1}],W_ALL.slice(-k).map(d=>wl(d)))}
+}
+
+/* ---------- F4 신호표 ---------- */
+const SIG={g:'상승 우호',y:'중립',r:'하락 우호'};
+const run=(v,n,dir)=>{for(let i=v.length-n;i<v.length;i++)if(dir*(v[i]-v[i-1])<=0)return false;return true};
+const IND=[
+ {id:'sup',n:'매매수급지수',p:'P1',cyc:'주간',when:'11.30 기준',kind:'api',src:'R-ONE',lab:WEEKS,
+  reg:{seoul:SUP.seoul,gi:SUP.gyeonggi,nation:SUP.nation},
+  v:a=>a.at(-1).toFixed(1),d:a=>{const x=a.at(-1)-a.at(-2);return `${sgn(x)}${Math.abs(x).toFixed(1)}`},
+  sig:a=>run(a,4,1)?['g','4주 연속 상승'+(a.at(-1)>=100?', 100 이상(사려는 쪽 우위)':'')]:run(a,4,-1)?['r','4주 연속 하락']:['y',`4주 연속 아님 · 100 ${a.at(-1)>=100?'이상':'미만'}`],
+  rule:'100 = 사려는 사람과 팔려는 사람이 같음. 4주 연속 상승이면 상승 우호, 4주 연속 하락이면 하락 우호.',dec:1,zero:false},
+ {id:'vol',n:'아파트 매매 거래량',p:'P0',cyc:'월간',when:'26.10 확정 · 11월 잠정',kind:'calc',src:'국토부 실거래 건수',lab:mlab(2026,11),
+  reg:{seoul:VOL.seoul,gi:VOL.gyeonggi,nation:VOL.nation},
+  v:a=>comma(a.at(-2))+'건',d:a=>pct((a.at(-2)/a.at(-3)-1)*100,0),
+  sig:a=>{const c=a.slice(0,-1);return run(c,3,1)?['g','확정 월 3개월 연속 증가']:run(c,3,-1)?['r','확정 월 3개월 연속 감소']:['y','3개월 연속 증감 아님']},
+  rule:'잠정 월(신고 기한 30일 전)은 빼고 확정 월로만 판정. 3개월 연속 증가 상승 우호, 연속 감소 하락 우호. ',dec:-1,zero:true},
+ {id:'hhl',n:'가계대출 증감',p:'P1',cyc:'월간',when:'26.10 기준',kind:'api',src:'ECOS',lab:mlab(2026,10),nat:HHL,
+  v:a=>`+${a.at(-1).toFixed(1)}조`,d:a=>`전월 ${a.at(-2).toFixed(1)}조`,
+  sig:a=>{const l=a.slice(-3).reduce((s,x)=>s+x)/3,p=a.slice(-6,-3).reduce((s,x)=>s+x)/3;return l>p?['g',`3개월 평균 ${l.toFixed(1)}조, 직전 3개월보다 큼`]:['r',`3개월 평균 ${l.toFixed(1)}조, 직전 3개월(${p.toFixed(1)}조)보다 작음`]},
+  rule:'최근 3개월 평균 증가폭이 직전 3개월보다 크면 상승 우호, 작으면 하락 우호.',dec:1,zero:true},
+ {id:'base',n:'기준금리',p:'P0',cyc:'수시',when:'11.27 금통위',kind:'api',src:'ECOS 722Y001',lab:mlab(2026,11),nat:BASE,
+  v:a=>a.at(-1).toFixed(2)+'%',d:()=>'6개월째 동결',
+  sig:a=>{const i=a.findLastIndex((v,j)=>j>0&&v!==a[j-1]);return a.length-1-i<6?(a[i]<a[i-1]?['g','최근 6개월 안에 인하']:['r','최근 6개월 안에 인상']):['y',`최근 6개월 동결 · 마지막 변경 ${mlab(2026,11)[i]} 인하`]},
+  rule:'최근 6개월 안에 인하했으면 상승 우호, 인상했으면 하락 우호, 동결이면 중립.',dec:2,zero:false},
+ {id:'mort',n:'주담대 금리',p:'P0',cyc:'월간',when:'26.10 기준',kind:'api',src:'ECOS 예금은행 신규취급',lab:mlab(2026,10),nat:MORT,
+  v:a=>a.at(-1).toFixed(2)+'%',d:a=>{const x=a.at(-1)-a.at(-4);return `3개월 ${x>0?'+':''}${x.toFixed(2)}%p`},
+  sig:a=>{const x=a.at(-1)-a.at(-4);return x>=.1?['r',`3개월 새 ${x.toFixed(2)}%p 상승, 대출 부담 증가`]:x<=-.1?['g','3개월 새 0.1%p 이상 하락']:['y','3개월 변화 ±0.1%p 안']},
+  rule:'3개월 전보다 0.1%p 이상 오르면 하락 우호, 내리면 상승 우호.',dec:2,zero:false},
+ {id:'uns',n:'미분양 주택',p:'P0',cyc:'월간',when:'26.10 기준',delay:1,kind:'api',src:'KOSIS 미분양',lab:mlab(2026,10),
+  reg:{seoul:UNS.seoul,gi:UNS.gyeonggi,nation:UNS.nation},
+  v:a=>comma(a.at(-1))+'호',d:a=>{const x=a.at(-1)-a.at(-2);return `${sgn(x)}${comma(Math.abs(x))}`},
+  sig:a=>{const x=a.at(-1)-a.at(-2);return x<0?['g','전월보다 감소']:x>0?['r','전월보다 증가']:['y','전월과 같음']},
+  rule:'전월보다 줄면 상승 우호, 늘면 하락 우호.',dec:-1,zero:false},
+ {id:'permit',n:'주택 인허가',p:'P2',cyc:'월간',when:'26.10 기준',kind:'api',src:'KOSIS 주택건설실적',lab:mlab(2026,10),nat:PERMIT,
+  v:a=>a.at(-1)+'천호',d:a=>`12개월 ${a.reduce((s,x)=>s+x)}천호`,
+  sig:()=>['g','12개월 합계가 전년보다 적음 · 2~3년 뒤 입주 감소(중장기)'],
+  rule:'최근 12개월 합계가 전년 같은 기간보다 적으면 상승 우호(중장기 참고).',dec:0,zero:true},
+ {id:'jr',n:'전세가율',p:'P1',cyc:'월간',when:'26.10 계약',kind:'calc',src:'매매·전월세 실거래 매칭',lab:mlab(2026,10),
+  reg:{seoul:JR.seoul,gi:JR.gyeonggi,nation:JR.nation},
+  v:a=>a.at(-1).toFixed(1)+'%',d:a=>{const x=a.at(-1)-a.at(-4);return `3개월 ${x>0?'+':''}${x.toFixed(1)}%p`},
+  sig:a=>{const x=a.at(-1)-a.at(-4);return x>=.5?['g','3개월 새 0.5%p 이상 상승, 매매·전세 격차 축소']:x<=-.5?['r','3개월 새 0.5%p 이상 하락']:['y','3개월 변화 ±0.5%p 안']},
+  rule:'3개월 전보다 0.5%p 이상 오르면 상승 우호, 내리면 하락 우호.',dec:1,zero:false}];
+function cellOf(o,a,lab){const [c,why]=o.sig(a);return `<div class="cell" title="${why}"><i class="dot ${c}"></i><div>${lab?`<span class="d">${lab} </span>`:''}<span class="v">${o.v(a)}</span><div class="d">${o.d(a)}</div></div></div>`}
+function renderSig(){
+  let h=`<thead><tr><th>지표</th><th>서울</th><th>경기</th><th>전국</th><th>기준</th></tr></thead><tbody>`;
+  const RATE=['base','mort'],NATC=['hhl','permit'];
+  const ncard=ids=>IND.filter(o=>ids.includes(o.id)).map(o=>{const a=o.nat,[c,why]=o.sig(a);return `<div class="card"><div class="row"><h3>${o.n} <span class="note">${o.p}</span></h3><span class="tag">${o.cyc}</span></div><div class="row" style="align-items:flex-end"><div class="big">${o.v(a)}</div><div class="meta">${o.d(a)}</div></div>${spark(a.map(v=>v-Math.min(...a)))}<div class="meta">최근 12개월 · 전국 공통</div><div class="sig"><i class="dot ${c}"></i><span><b>${SIG[c]}</b> · ${why}</span></div><div class="meta">${o.when} · ${o.src} <span class="tag ${o.kind}">${o.kind==='api'?'API 직접':'조합 계산'}</span></div></div>`}).join('');
+  $('#rateCards').innerHTML=ncard(RATE);
+  $('#natCards').innerHTML=IND.filter(o=>NATC.includes(o.id)).map(o=>{const a=o.nat,[c,why]=o.sig(a);return `<div class="scard"><div class="sl"><div class="meta">${o.n} <span class="note">${o.p}</span> · ${o.cyc} · 전국</div><div class="sv">${o.v(a)} <span class="meta">${o.d(a)}</span></div></div><div class="ss">${spark(a.map(v=>v-Math.min(...a)))}</div><div class="sig sm"><i class="dot ${c}"></i><span>${SIG[c]} · ${why}</span></div><div class="meta sm">${o.when} · ${o.src}</div></div>`}).join('');
+  IND.forEach(o=>{
+    if(RATE.includes(o.id)||NATC.includes(o.id))return;
+    const open=st.open.has(o.id);
+    const cells=['seoul','gi','nation'].map(k=>`<td class="c">${cellOf(o,o.reg[k])}</td>`).join('');
+    h+=`<tr class="ind ${open?'open':''}" data-id="${o.id}"><td><b>${o.n}</b> <span class="note">${o.p}</span><div class="meta">${o.cyc} · <span class="tag ${o.kind}">${o.kind==='api'?'API 직접':'조합 계산'}</span></div></td>${cells}<td class="meta">${o.when}<br>${o.src}${o.delay?'<br><span class="delay">갱신 지연</span>':''}</td></tr>`;
+    if(open){const ser=[['서울',o.reg.seoul],['경기',o.reg.gi],['전국',o.reg.nation]];
+      h+=`<tr class="det"><td colspan="5"><div class="mini">${ser.map(([l,a],i)=>`<div><div class="meta">${l} · 최근 12${o.cyc==='주간'?'주':'개월'}</div><div class="fig"><svg data-ch="${o.id}-${i}"></svg></div></div>`).join('')}</div><p class="meta" style="margin:8px 0 0">규칙: ${o.rule}</p></td></tr>`;
+      o._ser=ser}
+  });
+  $('#sigTbl').innerHTML=h+'</tbody>';
+  IND.forEach(o=>{if(st.open.has(o.id)&&o._ser)o._ser.forEach(([l,a],i)=>{const svg=$(`svg[data-ch="${o.id}-${i}"]`);const c=o.sig(a)[0];const cut=o.id==='vol'?-1:undefined;chart(svg,[{v:a.slice(0,cut),c:c==='g'?'var(--g)':c==='r'?'var(--r)':'#b38600'}],o.lab.slice(0,cut),{zero:o.zero,dec:o.dec})})});
+}
+
+/* ---------- F3 ---------- */
+function renderTop(){
+  $('#topTbl').innerHTML=`<thead><tr><th>#</th><th>단지</th><th>지역</th><th>전용</th><th>층</th><th style="text-align:right">거래금액</th><th>계약일</th><th>공개일</th></tr></thead><tbody>`+TOP[st.top].map((r,i)=>`<tr><td>${i+1}</td><td>${r[0]}${r[7]?'<span class="new">신고가</span>':''}</td><td>${r[1]}</td><td>${r[2].toFixed(2)}㎡</td><td>${r[3]}층</td><td class="n">${eok(r[4])}</td><td>${r[5]}</td><td>${r[6]}</td></tr>`).join('')+'</tbody>';
+}
+
+/* ---------- F9 ---------- */
+function renderPosting(){
+  const s=SUM.sale,hd=headline(),sorted=a=>[...REG[a]].filter(r=>r.g!=='인천').sort((x,y)=>y.s[11]-x.s[11]);
+  const t5=a=>sorted(a).slice(0,5).map(r=>`<li>${r.n} <span class="up">${pct(r.s[11])}</span></li>`).join('');
+  const tp=a=>TOP[a].slice(0,5).map(r=>`<li>${r[0]} ${eok(r[4])}</li>`).join('');
+  const sl=[
+    `<div class="k">00 표지</div><div class="k">쇼미더부동산</div><h4>이번 주 부동산 흐름<br>(26. 12. 05)</h4><div style="margin-top:auto" class="bigw">${hd.short}</div><div class="k">2026-11-30 기준 · 한국부동산원</div>`,
+    `<div class="k">01 주간 변동률 · 온도</div>${[['서울',s.seoul,TEMP[0]],['경기',s.gyeonggi,TEMP[1]],['전국',s.nation,TEMP[2]]].map(([n,a,t])=>`<div><div class="k">${n}${t?` · 온도 ${t.v} ${band(t.v)}`:''}</div><div class="bigw ${cls(a.at(-1))}">${pct(a.at(-1))}</div><div class="k">지난주 ${pct(a.at(-2))}</div></div>`).join('')}`,
+    `<div class="k">02 많이 오른 곳</div><b>서울</b><ol>${t5('seoul')}</ol><b>경기</b><ol>${t5('gi')}</ol>`,
+    `<div class="k">03 국평 최고가</div><b>서울</b><ol>${tp('seoul')}</ol><b>경기</b><ol>${tp('gi')}</ol><div class="k">전용 83~86㎡ · 이번 주 공개분</div>`,
+    `<div class="k">04 선행 신호</div><div>매매수급지수(서울) <b>${SUP.seoul.at(-1)}</b></div><div>거래량(서울) <b>3개월 연속 증가</b></div><div>기준금리 <b>${BASE.at(-1).toFixed(2)}% 동결</b></div><div>주담대 금리 <b>${MORT.at(-1).toFixed(2)}%</b></div><div>미분양(전국) <b>${comma(UNS.nation.at(-1))}호</b></div><div class="k" style="margin-top:auto">출처 부동산원·국토부·한국은행 · 투자 조언 아님</div>`];
+  $('#slides').innerHTML=sl.map(x=>`<div class="slide">${x}</div>`).join('');
+  const top=sorted('seoul')[0],gtop=sorted('gi')[0];
+  $('#caption').textContent=`이번 주 부동산 흐름 (26. 12. 05)\n\n${hd.short}\n\n· 서울 ${pct(s.seoul.at(-1))} (지난주 ${pct(s.seoul.at(-2))}) · 온도 ${TEMP[0].v} ${band(TEMP[0].v)}\n· 경기 ${pct(s.gyeonggi.at(-1))} (지난주 ${pct(s.gyeonggi.at(-2))}) · 온도 ${TEMP[1].v} ${band(TEMP[1].v)}\n· 전국 ${pct(s.nation.at(-1))}\n· 가장 많이 오른 곳: 서울 ${top.n}구, 경기 ${gtop.n}\n\n전체 지표는 프로필 링크의 쇼미더부동산에서 볼 수 있습니다.\n출처: 한국부동산원(2026-11-30 기준), 국토교통부, 한국은행\n공개 통계를 정리한 것으로 투자 조언이 아닙니다.\n\n#쇼미더부동산 #부동산흐름 #주간부동산 #${top.n}구 #${gtop.n.replace(' ','')}`;
+}
+
+/* ---------- F7 ---------- */
+function renderOps(){
+  const O=[['한국부동산원 R-ONE','주간 매매·전세 변동률·지수 (시도·시군구)','매주 목','12-03 16:10','ok','성공','다음 12-10(목)'],['한국부동산원 R-ONE','매매수급지수','매주 목','12-03 16:12','ok','성공','온도·선행 신호'],['국토부 실거래 (공공데이터포털)','아파트 매매','매일','12-05 06:00','ok','성공 · 신규 1,284건','일일 한도 대비 74회 사용'],['국토부 실거래 (공공데이터포털)','아파트 전월세','매일','12-05 06:05','ok','성공 · 신규 3,902건','P1 전세가율'],['한국은행 ECOS','기준금리 722Y001','매일 확인','12-05 06:10','ok','변경 없음',''],['한국은행 ECOS','주담대 금리 · 가계대출','매일 확인','12-05 06:10','wait','26.11 미발표','발표 예정 12월 말'],['국토부 미분양 (KOSIS)','미분양 주택','매일 확인','12-05 06:15','fail','실패 · 응답 형식 변경','26.10 데이터로 표시 중'],['국토부 주택건설실적 (KOSIS)','인허가·착공','매일 확인','12-05 06:15','ok','변경 없음','P2'],['내부 계산','시장 온도 v0','R-ONE 수집 후','12-03 16:20','ok','성공','미분양 실패 → 26.10 값으로 계산'],['Claude API','오늘의 AI 분석','매일 후보 확인','12-05 06:20','ok','새 후보 없음 · 12-03 문장 유지','실패 시 규칙 문장으로 대체']];
+  $('#opsTbl').innerHTML=`<thead><tr><th>소스</th><th>지표</th><th>주기</th><th>마지막 수집</th><th>상태</th><th>비고</th></tr></thead><tbody>${O.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td class="${r[4]}">${r[5]}</td><td>${r[6]}</td></tr>`).join('')}</tbody>`;
+}
+
+/* ---------- 데이터 출처 ---------- */
+function renderSrc(){
+  const S=[['F1 주간 변동률 (서울·경기·전국)','R-ONE 주간 아파트 매매·전세가격지수와 변동률','API 직접','주간 시계열은 2012년부터. 인천은 지도(F2)에서만 사용. 통계표 ID는 2025-07 개편 후 기술문서로 확인'],
+  ['F1·F2 기간 누적 (4주·3개월·6개월·1년·올해·2012~)','R-ONE 주간 매매가격지수','조합 계산','이번 주 지수 ÷ 기준 주 지수 − 1. 변동률을 곱해 쌓는 것보다 지수로 나누는 게 정확'],
+  ['요약 문장','R-ONE 주간 값, 온도','조합 계산','규칙 기반 문장. F9 캡션과 공용'],
+  ['시장 온도 v0','R-ONE 변동률·수급지수, 실거래 거래량, ECOS 주담대 금리, KOSIS 미분양','조합 계산','요소별 과거 10년 백분위 평균. 과거 데이터는 각 API로 한 번 채워 넣음'],
+  ['F2 시군구 변동률 지도·TOP 5','R-ONE 주간 시군구 변동률·지수','API 직접','경기·인천 함께 표시하는 유일한 곳. 경기 큰 시를 구 단위로 볼지 미결정'],
+  ['F3 국평 최고가 TOP 10','국토부 아파트 매매 실거래가 (getRTMSDataSvcAptTrade, LAWD_CD·DEAL_YMD)','조합 계산','시군구 코드별 당월·전월 호출 → 전용 83~86㎡, 해제 거래 제외 → 이번 주 새로 생긴 건만 → 금액순'],
+  ['F3 신고가 배지','실거래 누적 저장분','조합 계산','같은 단지·면적대 과거 최고가 초과 여부. 2006년 이후 데이터 채워 넣기 필요'],
+  ['F4 매매수급지수','R-ONE 주간 매매수급동향','API 직접','서울·경기·전국'],
+  ['F4 거래량','국토부 아파트 매매 실거래가','조합 계산','지역·계약월별 건수. 신고 기한 전 월은 잠정'],
+  ['F4 기준금리','ECOS 722Y001 · 항목 0101000','API 직접','sample 키로 호출 확인 완료'],
+  ['F4 주담대 금리','ECOS 예금은행 가중평균금리(신규취급액) 주택담보대출','API 직접','통계표·항목 코드 확인 필요'],
+  ['F4 가계대출 증감','ECOS 가계대출','조합 계산','잔액 전월 차이 (증감 통계표를 바로 쓸 수도 있음)'],
+  ['F4 미분양','KOSIS 국토부 미분양주택현황','API 직접','시도별. 통계표 ID 확인 필요'],
+  ['F4 전세가율','국토부 매매 + 전월세 실거래가','조합 계산','같은 단지·면적 전세 중위값 ÷ 매매 중위값. 대안: R-ONE 월간 전세가율'],
+  ['F4 인허가·착공','KOSIS 주택건설실적통계','API 직접','P2'],
+  ['F4 신호','위 지표들','조합 계산','지표별 공개 규칙. 기준값 미결정'],
+  ['F9 캐러셀·캡션','대시보드와 같은 저장 데이터','조합 계산','공유용 카드 페이지를 PNG로 렌더링 + 템플릿 캡션']];
+  $('#srcTbl').innerHTML=`<thead><tr><th>화면 항목</th><th>원천 데이터</th><th>방식</th><th>계산·메모</th></tr></thead><tbody>${S.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td><span class="tag ${r[2]==='API 직접'?'api':'calc'}">${r[2]}</span></td><td>${r[3]}</td></tr>`).join('')}</tbody>`;
+}
+
+/* ---------- 이벤트 ---------- */
+const segBind=(id,key,attr,fn)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;$$(id+' button').forEach(x=>x.classList.toggle('on',x===b));st[key]=b.dataset[attr];fn()});
+segBind('#kindSeg','kind','k',renderSum);
+segBind('#sumSpan','per','p',renderSum);
+segBind('#axisSeg','axis','a',()=>{st.sel='';renderMap()});
+segBind('#spanSeg','span','s',renderMap);
+segBind('#topSeg','top','a',renderTop);
+$('#sigTbl').addEventListener('click',e=>{const r=e.target.closest('tr.ind');if(!r)return;const id=r.dataset.id;st.open.has(id)?st.open.delete(id):st.open.add(id);renderSig()});
+$('#tiles').addEventListener('click',e=>{const t=e.target.closest('.tile[data-n]');if(!t)return;st.sel=t.dataset.n;renderMap()});
+$('#noteChk').addEventListener('change',e=>document.body.classList.toggle('notes',e.target.checked));
+const ps=$('#pinSel');ps.innerHTML+=allRegions().filter(r=>r.g!=='인천').map(r=>`<option ${r.n===st.pin?'selected':''}>${r.n}</option>`).join('');
+ps.addEventListener('change',()=>{st.pin=ps.value;try{localStorage.setItem('pin',st.pin)}catch(e){}renderSum()});
+$('#copyBtn').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('#caption').textContent);$('#copyBtn').textContent='복사됨'}catch(e){$('#copyBtn').textContent='복사 안 됨 · 직접 선택'}});
+$('#wkMeta').textContent='2026-11-30 기준 · 12-03 발표 · 한국부동산원';
+function route(){const v=(location.hash||'#dashboard').slice(1);const ok=$('#v-'+v)?v:'dashboard';$$('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+ok));$$('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===ok));draws.forEach(d=>d())}
+window.addEventListener('hashchange',route);
+renderSum();renderTemp();renderMap();renderSig();renderTop();renderPosting();renderOps();renderSrc();route();
+}
+</script>
+</body>
+</html>
