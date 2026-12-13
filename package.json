@@ -1,0 +1,32 @@
+{
+  "name": "showmethe-realestate",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "npm run tokens && next dev",
+    "build": "npm run tokens && next build",
+    "start": "next start",
+    "tokens": "node scripts/build-tokens.mjs",
+    "pipeline": "tsx --env-file-if-exists=.env.local pipeline/run.ts",
+    "pipeline:backfill": "tsx --env-file-if-exists=.env.local pipeline/run.ts --backfill",
+    "pipeline:discover": "tsx --env-file-if-exists=.env.local pipeline/discover.ts",
+    "typecheck": "tsc --noEmit",
+    "dev:sample": "SAMPLE_DATA=1 npm run dev -- --port 3100"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.20.0",
+    "@supabase/supabase-js": "^2.120.0",
+    "fast-xml-parser": "^5.12.1",
+    "next": "^16.5.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "tsx": "^4.23.16",
+    "typescript": "^7.0.2"
+  }
+}

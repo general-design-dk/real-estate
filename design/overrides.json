@@ -1,0 +1,21 @@
+{
+  "_note": "Figma 변수(variables.json) 위에 덮어쓰는 임시 값. 이름은 그대로 두고 값만 바꾼다. Figma에 반영하면 이 항목을 지운다. 기록은 docs/05_style-guide.md 9장.",
+  "color": {
+    "light": {
+      "accent/primary/default": "#000000",
+      "accent/primary/high": "#1E232E",
+      "accent/primary/low": "#EDF1F2",
+      "accent/primary/lowest": "#F5F7FA",
+      "accent/primary/on-primary": "#FFFFFF",
+      "accent/primary/on-inverted": "#FFFFFF"
+    },
+    "dark": {
+      "accent/primary/default": "#FFFFFF",
+      "accent/primary/high": "#E5EAEB",
+      "accent/primary/low": "#363B4C",
+      "accent/primary/lowest": "#252B39",
+      "accent/primary/on-primary": "#000000",
+      "accent/primary/on-inverted": "#000000"
+    }
+  }
+}

@@ -2,3 +2,8 @@
 .env
 .env.*
 node_modules/
+!.env.example
+.next/
+next-env.d.ts
+*.tsbuildinfo
+app/tokens.css

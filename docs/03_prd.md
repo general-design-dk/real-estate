@@ -2,7 +2,7 @@
 
 > 사이드프로젝트 · 작성일 2026-12-02 · 수정 2026-12-06 · 버전 v0.2
 > 서비스명: **쇼미더부동산** (쇼미더프로덕트 시리즈) · 부제: 부동산 흐름을 한눈에 · 소개 문구: 흩어진 부동산 정보를 한눈에
-> 관련 문서: [01_market-research.md](01_market-research.md), [02_domain-story.md](02_domain-story.md), [04_tech.md](04_tech.md)
+> 관련 문서: [01_market-research.md](01_market-research.md), [02_domain-story.md](02_domain-story.md), [04_tech.md](04_tech.md), [05_style-guide.md](05_style-guide.md)
 
 ## 1. 한 줄 요약
 

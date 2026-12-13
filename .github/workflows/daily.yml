@@ -1,0 +1,39 @@
+# 매일 06:00 KST(전날 21:00 UTC): 수집 → 계산 → AI 분석 → 결과 저장 → 웹 재검증 (docs/04_tech.md)
+name: daily-pipeline
+on:
+  schedule:
+    - cron: '0 21 * * *'
+  workflow_dispatch:
+    inputs:
+      backfill:
+        description: '과거 데이터 채우기 (처음 한 번)'
+        type: boolean
+        default: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: pipeline
+        run: npx tsx pipeline/run.ts ${{ inputs.backfill && '--backfill' || '' }}
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          RONE_API_KEY: ${{ secrets.RONE_API_KEY }}
+          ECOS_API_KEY: ${{ secrets.ECOS_API_KEY }}
+          KOSIS_API_KEY: ${{ secrets.KOSIS_API_KEY }}
+          DATA_GO_KR_API_KEY: ${{ secrets.DATA_GO_KR_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          SITE_URL: ${{ vars.SITE_URL }}
+          REVALIDATE_TOKEN: ${{ secrets.REVALIDATE_TOKEN }}
+          RONE_TBL_SALE_W: ${{ vars.RONE_TBL_SALE_W }}
+          RONE_TBL_JEONSE_W: ${{ vars.RONE_TBL_JEONSE_W }}
+          RONE_TBL_SUPPLY_W: ${{ vars.RONE_TBL_SUPPLY_W }}
+          RONE_TBL_VOLUME_M: ${{ vars.RONE_TBL_VOLUME_M }}
+          KOSIS_TBL_UNSOLD: ${{ vars.KOSIS_TBL_UNSOLD }}
