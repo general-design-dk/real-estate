@@ -2,6 +2,7 @@
 // F2 지역별 변동률. 지금은 위치를 근사한 타일 지도 (실제 경계 지도는 이후 SGIS TopoJSON으로 교체)
 import { useMemo, useState } from 'react';
 import { LineChart } from './charts';
+import { Arrow } from './Arrow';
 import { Seg } from './Seg';
 import { cumFromIdx, cumPath, dateDot, md, pct, dir } from '@/lib/format';
 import type { MapData, MapRegion, N } from '@/lib/types';
@@ -21,6 +22,10 @@ function heat(v: number, m: number) {
   const a = Math.round(Math.abs(t) * 85) + 8;
   return { background: `color-mix(in srgb, ${base} ${a}%, var(--surface-default))`, color: a > 55 ? 'var(--static-white)' : 'var(--content-high)' };
 }
+
+const rate = (v: N) => (
+  <span className={dir(v)} role="img" aria-label={pct(v)}><Arrow d={dir(v)} />{v == null ? '–' : `${Math.abs(v).toFixed(2)}%`}</span>
+);
 
 export function RegionMap({ m }: { m: MapData }) {
   const [axis, setAxis] = useState<'seoul' | 'gi'>('seoul');
@@ -51,33 +56,29 @@ export function RegionMap({ m }: { m: MapData }) {
         <h2>지역별 변동률</h2>
         <span className="sub">{span === 'w' ? `${dateDot(m.asOf)} 기준 · 한국부동산원` : `${SPAN_LAB[span]} 누적 · 매매가격지수로 계산`}</span>
       </div>
-      <div className="row" style={{ marginBottom: 12 }}>
+      <div className="row seg-fill" style={{ marginBottom: 12 }}>
         <Seg label="지역" value={axis} onChange={(v) => { setAxis(v); setSel(''); }} options={[{ v: 'seoul', l: '서울' }, { v: 'gi', l: '경기·인천' }]} />
         <Seg label="기간" value={span} onChange={setSpan} options={(['w', '4', '13', '26', '52', 'ytd'] as Span[]).map((s) => ({ v: s, l: s === 'w' ? '주간' : s === 'ytd' ? '올해' : SPAN_LAB[s].replace('최근 ', '') }))} />
       </div>
-      <div className="mapgrid">
-        <div>
+      <div className="mapgrid panel">
+        <div className="legend">하락<span className="steps" aria-hidden="true">{[-1, -0.6, -0.25, 0, 0.25, 0.6, 1].map((t) => <i key={t} style={{ background: t ? heat(t, 1).background : 'var(--surface-medium)' }} />)}</span>상승</div>
+        <div className="mapbox">
           <div className="tiles" style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}>
             {placed.map((r) => {
               const v = val(r);
               const [x, y] = POS[r.name];
               return (
-                <button type="button" key={r.name} className="tile" aria-pressed={cur?.name === r.name} onClick={() => setSel(r.name)} style={{ gridColumn: x + 1, gridRow: y + 1, ...(v == null ? {} : heat(v, scale)) }} title={`${label(r)} ${pct(v)}`}>
-                  <span>{r.name}</span>
+                <button type="button" key={r.name} className={`tile ${v == null || v === 0 ? '' : v > 0 ? 'up' : 'down'}`} aria-pressed={cur?.name === r.name} onClick={() => setSel(r.name)} style={{ gridColumn: x + 1, gridRow: y + 1, ...(v == null ? {} : heat(v, scale)) }} title={`${label(r)} ${pct(v)}`}>
+                  <span>{r.name.startsWith('인천 ') ? <><em>인천 </em>{r.name.slice(3)}</> : r.name}</span>
                   <b>{v == null ? '–' : `${v > 0 ? '+' : ''}${v.toFixed(2)}`}</b>
                 </button>
               );
             })}
             {axis === 'gi' && <div className="tile ph" style={{ gridColumn: 5, gridRow: 3 }}>서울</div>}
           </div>
-          <div className="legend">하락<i />상승 <span style={{ marginLeft: 8 }}>위치는 근사한 타일 지도</span></div>
           {unplaced.length > 0 && <div className="unmapped">타일에 없는 지역: {unplaced.map(label).join(', ')} (순위에는 포함)</div>}
         </div>
         <div className="mapside">
-          <div className="rank">
-            <div><h3 className="up">상승 TOP 5</h3><ol>{sorted.slice(0, 5).map((r) => <li key={r.name}>{label(r)}<span className={dir(val(r))}>{pct(val(r))}</span></li>)}</ol></div>
-            <div><h3 className="down">하락 TOP 5</h3><ol>{sorted.slice(-5).reverse().map((r) => <li key={r.name}>{label(r)}<span className={dir(val(r))}>{pct(val(r))}</span></li>)}</ol></div>
-          </div>
           {cur && (
             <div>
               <h3 style={{ font: 'var(--heading-h6)' }}>{label(cur)} 추이</h3>
@@ -85,6 +86,10 @@ export function RegionMap({ m }: { m: MapData }) {
               <LineChart series={[{ values: curSeries, color: 'var(--price-up)' }, { values: avgSeries, color: 'var(--content-low)', dashed: true }]} labels={labels} label={`${label(cur)} 변동률 추이`} />
             </div>
           )}
+          <div className="rank">
+            <div><h3 className="up">상승 TOP 5</h3><ol>{sorted.slice(0, 5).map((r) => <li key={r.name}>{label(r)}{rate(val(r))}</li>)}</ol></div>
+            <div><h3 className="down">하락 TOP 5</h3><ol>{sorted.slice(-5).reverse().map((r) => <li key={r.name}>{label(r)}{rate(val(r))}</li>)}</ol></div>
+          </div>
         </div>
       </div>
     </>

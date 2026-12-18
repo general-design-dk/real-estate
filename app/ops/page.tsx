@@ -1,4 +1,8 @@
+import type { Metadata } from 'next';
 import { getDashboard } from '@/lib/data';
+
+// 운영자용 화면: 메뉴에 노출하지 않고 검색엔진에서도 뺀다
+export const metadata: Metadata = { title: '운영 현황 · 쇼미더부동산', robots: { index: false, follow: false } };
 
 export const revalidate = 3600;
 const kst = (iso: string | null) => (iso ? new Date(iso).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }) : '–');

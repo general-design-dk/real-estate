@@ -3,6 +3,7 @@
 // 사용: npm run pipeline            (평소)
 //       npm run pipeline:backfill   (처음 한 번: 과거 데이터 채우기)
 //       npm run pipeline -- --only=rone,ecos   (일부만)
+//       npm run pipeline -- --only=none --ai-force   (오늘의 AI 분석만 다시 쓰기)
 import { has } from './lib';
 import { collectRone } from './sources/rone';
 import { collectEcos } from './sources/ecos';
@@ -42,7 +43,7 @@ async function main() {
 
   const dash = await compute();
   try {
-    dash.ai = await aiLine(dash);
+    dash.ai = await aiLine(dash, args.includes('--ai-force'));
     console.log(`✓ ai: ${dash.ai?.text ?? '(없음)'}${dash.ai?.fallback ? ' [규칙 문장]' : ''}`);
   } catch (e) {
     failed++;

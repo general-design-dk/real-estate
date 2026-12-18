@@ -91,15 +91,12 @@ heading-h4              → --heading-h4 (또는 같은 이름의 클래스 .hea
 | `--price-up-bg` | `system/red/low` | 지도 상승 칸, 신고가 뱃지 바탕 |
 | `--price-down` | `system/blue/default` | 하락 변동률, ▼ |
 | `--price-down-bg` | `system/blue/low` | 지도 하락 칸 |
-| `--signal-up` | `--price-up` (빨강) | 선행 신호 "상승 우호" 점 |
-| `--signal-neutral` | `content/low` (회색) | 선행 신호 "중립" 점 |
-| `--signal-down` | `--price-down` (파랑) | 선행 신호 "하락 우호" 점 (2026-12-13 임시 결정) |
 | `--index-fear` | `system/blue/default` | 공포·과열 지수 게이지 공포 쪽 |
 | `--index-heat` | `system/red/default` | 공포·과열 지수 게이지 과열 쪽 |
 | `--planning-note` | `accent/primary/default` | 프로토타입 기획 주석 (실제 서비스에는 없음) |
 
 **정해야 할 것**
-- 한국 관례대로 상승=빨강, 하락=파랑을 쓴다. 그런데 선행 신호의 "하락 우호"까지 빨강으로 하면 "빨강 = 상승"과 "빨강 = 하락 우호"가 한 화면에서 충돌한다. `--signal-negative`는 빨강이 아닌 색(예: 회색 계열이나 파랑)으로 할지 정해야 한다.
+- 한국 관례대로 상승=빨강, 하락=파랑을 쓴다. 선행 신호도 값의 방향만 이 색으로 표시한다(우호·중립 점과 `--signal-*` 별칭은 2026-12-18에 없앰).
 - 공포·과열 지수 게이지는 파랑→회색→빨강 7단계가 필요한데, 지금 토큰에는 중간 단계 색이 없다(7장).
 
 ## 5. 타이포그래피
@@ -352,3 +349,6 @@ heading-h4              → --heading-h4 (또는 같은 이름의 클래스 .hea
 |---|---|
 | 2026-12-07 | v0.1. Figma 변수 내보내기(variables.json 1.0.4)로 처음 작성 |
 | 2026-12-13 | 구현 시작. **프라이머리를 흑백으로 임시 변경** (라이트 `#000000`/글자 흰색, 다크 `#FFFFFF`/글자 검정). Figma JSON은 그대로 두고 `design/overrides.json`에서 덮어씀. 선행 신호 색은 가격 방향 색에 맞춤(상승 우호 빨강 · 중립 회색 · 하락 우호 파랑). 간격·둥글기는 `app/globals.css` 별칭 층에 임시 값 |
+| 2026-12-13 | 페이지 배경을 `bg/dim`(`#F5F7FA`)으로 사용. 카드·컨테이너는 `surface/default` 흰색 유지. AI 한 줄 박스도 흰색 서페이스 + 테두리로 맞춤. 상단 헤더 고정 해제 |
+| 2026-12-13 | `system/blue/default`(라이트)를 `#0888DE` → `#1E6AD8`로 임시 변경(`overrides.json`). 하락 파랑이 상승 빨강(`#DA0B2E`)보다 약해 보여 밝기(L\*)를 46 수준으로 맞춤 |
+| 2026-12-18 | 선행 신호의 상승·하락 우호 표시와 `--signal-*` 별칭 제거, 변화량·그래프를 방향 색으로 통일. 히트맵·게이지 모서리 0, 신고가 태그는 `system/red/low` 배경에 `system/red/high` 글자 |

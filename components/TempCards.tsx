@@ -5,6 +5,12 @@ import { Spark } from './charts';
 import { band, dateDot } from '@/lib/format';
 import type { Temp } from '@/lib/types';
 
+// 현재 점수 구간에 따른 추이 그래프 색: 약한 공포 이하(45 미만) 파랑, 중립(45~55) 회색, 약한 과열 이상(55 이상) 빨강
+const tempColor = (v: number) =>
+  v < 45 ? 'color-mix(in srgb, var(--index-fear) 80%, var(--surface-default))'
+  : v < 55 ? 'var(--content-medium)'
+  : 'color-mix(in srgb, var(--index-heat) 80%, var(--surface-default))';
+
 export function TempCards({ t }: { t: Temp }) {
   const [open, setOpen] = useState(false);
   return (
@@ -29,7 +35,7 @@ export function TempCards({ t }: { t: Temp }) {
                     <span>{c.score ?? '–'}</span>
                   </div>
                 ))}
-                <div style={{ marginTop: 8 }}><Spark values={r.history.map((h) => h.v - 50)} color="var(--content-high)" /></div>
+                <div style={{ marginTop: 8 }}><Spark area values={r.history.map((h) => h.v - 50)} color={tempColor(r.value)} /></div>
                 <div className="meta">최근 1년 지수 (가운데 선 = 50)</div>
               </div>
             )}

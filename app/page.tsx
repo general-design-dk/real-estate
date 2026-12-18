@@ -1,5 +1,5 @@
 import { getDashboard } from '@/lib/data';
-import { dateDot } from '@/lib/format';
+import { dateDot, md } from '@/lib/format';
 import { RateSummary } from '@/components/RateSummary';
 import { TempCards } from '@/components/TempCards';
 import { RegionMap } from '@/components/RegionMap';
@@ -7,6 +7,9 @@ import { TopTable } from '@/components/TopTable';
 import { Signals } from '@/components/Signals';
 
 export const revalidate = 3600; // 파이프라인이 재검증을 요청하면 즉시, 아니면 1시간마다
+
+// 저장 시각은 UTC라 한국 날짜로 바꿔 보여준다 (매일 06:00 작성 = UTC로는 전날)
+const kstDate = (iso: string) => dateDot(new Date(Date.parse(iso) + 9 * 3600e3).toISOString());
 
 export default async function Page() {
   const { data: d, error } = await getDashboard();
@@ -16,16 +19,19 @@ export default async function Page() {
       {d.sample && <div className="sample-bar">개발용 샘플 데이터예요. 숫자와 단지명은 실제가 아니에요.</div>}
       <main className="wrap">
         <section className="section">
-          <div className="sh"><h2>오늘의 AI 분석</h2><i className="badge ai">AI</i></div>
+          <div className="sh inline">
+            <h2>오늘의 AI 분석</h2>
+            {d.ai && <span className="sub">{kstDate(d.ai.createdAt)}</span>}
+          </div>
           {d.ai ? (
             <div className="lede">
               <p className="txt">{d.ai.text}</p>
-              <p className="disc">공개 통계를 바탕으로 AI가 작성한 요약입니다 · 투자 조언이 아닙니다</p>
+              <p className="disc">{d.ai.fallback ? '공개 통계로 자동 작성한 문장입니다' : `${d.ai.src?.includes('뉴스') ? '공개 통계와 뉴스를' : '공개 통계를'} 종합해 AI가 쓴 의견입니다`} · 투자 조언이 아닙니다</p>
             </div>
           ) : <p className="empty-inline">아직 분석 문장이 없어요.</p>}
-          <p className="meta" style={{ margin: '8px 0 24px' }}>
-            {d.ai ? `${d.ai.src ? `${d.ai.asOf ? `${dateDot(d.ai.asOf)} 기준 · ` : ''}${d.ai.src} · ` : ''}${dateDot(d.ai.createdAt)} 작성${d.ai.fallback ? ' (규칙 문장)' : ''}` : ''}
-          </p>
+        </section>
+
+        <section className="section">
           {d.weekly ? <RateSummary w={d.weekly} /> : <p className="empty-inline">주간 가격 데이터 수집 전이에요.</p>}
         </section>
 
@@ -50,12 +56,18 @@ export default async function Page() {
         </section>
 
         <section className="section">
-          <div className="sh"><h2>이번 주 국평 최고가 TOP 10</h2></div>
+          <div className="sh">
+            <h2>이번 주 국평 최고가 TOP 10</h2>
+            {d.top && <span className="sub">전용 83~86㎡ · 단지별 최고가 1건 · 최근 30일({md(d.top.from)}~{md(d.top.to)}) 계약 · 해제 거래 제외 · 국토교통부 실거래가</span>}
+          </div>
           {d.top ? <TopTable t={d.top} /> : <p className="empty-inline">실거래 데이터 수집 전이에요.</p>}
         </section>
 
         <section className="section">
-          <div className="sh"><h2>선행 신호</h2><span className="sub">가격보다 먼저 움직이는 지표. 항목을 누르면 지역별 추이와 신호 규칙이 보여요</span></div>
+          <div className="sh">
+            <h2>선행 신호</h2>
+            <span className="sub">가격보다 먼저 움직이는 지표. 항목을 누르면 지역별 추이가 보여요</span>
+          </div>
           {d.signals.length ? <Signals list={d.signals} /> : <p className="empty-inline">지표 수집 전이에요.</p>}
         </section>
       </main>

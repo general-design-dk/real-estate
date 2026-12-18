@@ -1,12 +1,11 @@
 'use client';
-// F4 선행 신호: 위 금리 카드 2개 → 가운데 지역별 신호표 → 아래 전국 카드 2개
+// F4 선행 신호: 위 금리 카드 2개 → 가운데 지역별 지표 → 아래 전국 카드. 우호·중립 판단은 화면에 붙이지 않고 값과 방향만 보여준다
 import { useState } from 'react';
+import { Arrow } from './Arrow';
 import { LineChart, Spark } from './charts';
 import { comma, dateDot, sgn } from '@/lib/format';
-import type { AxisKey, Indicator, N, Sig } from '@/lib/types';
+import type { AxisKey, Indicator, N } from '@/lib/types';
 
-const SIG_LAB = { up: '상승 우호', neutral: '중립', down: '하락 우호' } as const;
-const SIG_COLOR = { up: 'var(--signal-up)', neutral: 'var(--signal-neutral)', down: 'var(--signal-down)' } as const;
 const AX: [AxisKey, string][] = [['seoul', '서울'], ['gyeonggi', '경기'], ['nation', '전국']];
 
 const last = (a: N[]) => [...a].reverse().find((v) => v != null) ?? null;
@@ -29,7 +28,17 @@ function delta(o: Indicator, a: N[]) {
   return `${sgn(x)}${o.dec === 0 ? comma(Math.abs(x)) : Math.abs(x).toFixed(o.dec)}`;
 }
 const asOf = (o: Indicator) => `${dateDot(o.asOf)} 기준 · ${o.src}`;
-const Dot = ({ s }: { s?: Sig }) => <i className={`dot ${s?.c ?? 'neutral'}`} title={s ? `${SIG_LAB[s.c]} · ${s.why}` : undefined} />;
+/** 변화량. ▲▼로 시작하면 화살표 아이콘과 레드·블루로 */
+function Delta({ text }: { text: string }) {
+  const d = text.startsWith('▲') ? 'up' : text.startsWith('▼') ? 'down' : '';
+  return <div className={`d ${d}`} role="img" aria-label={text}><Arrow d={d} />{d ? text.slice(1) : text}</div>;
+}
+
+// 그래프 색: 보이는 기간의 처음보다 끝이 높으면 레드, 낮으면 블루, 같으면 회색
+const trendColor = (a: N[]) => {
+  const v = a.filter((x): x is number => x != null), d = v.length ? v[v.length - 1] - v[0] : 0;
+  return d > 0 ? 'var(--price-up)' : d < 0 ? 'var(--price-down)' : 'var(--price-flat)';
+};
 
 export function Signals({ list }: { list: Indicator[] }) {
   const [open, setOpen] = useState<Set<string>>(new Set());
@@ -46,13 +55,8 @@ export function Signals({ list }: { list: Indicator[] }) {
             return (
               <div className="card" key={o.id}>
                 <div className="row"><h3>{o.name}</h3><span className="badge">{o.cycle}</span></div>
-                <div className="row" style={{ alignItems: 'flex-end' }}>
-                  <div className="big">{fmt(o, last(a))}</div>
-                  <div className="meta">{o.id === 'base' ? o.natSig?.why : delta(o, a)}</div>
-                </div>
-                <Spark values={a.map((v) => (v == null ? null : v - lo))} color="var(--content-high)" zero={false} />
-                <div className="meta">최근 12개월 · 전국 공통</div>
-                <div className="sig"><Dot s={o.natSig} /><span><b>{o.natSig ? SIG_LAB[o.natSig.c] : '–'}</b> · {o.natSig?.why}</span></div>
+                <div className="big">{fmt(o, last(a))}</div>
+                <Spark area values={a.map((v) => (v == null ? null : v - lo))} color={trendColor(a)} zero={false} />
                 <div className="meta">{asOf(o)} {o.delayed && <span className="badge delay">갱신 지연</span>}</div>
               </div>
             );
@@ -67,7 +71,7 @@ export function Signals({ list }: { list: Indicator[] }) {
             <div className="srow" key={o.id} data-open={isOpen}>
               <button type="button" className="top" aria-expanded={isOpen} onClick={() => toggle(o.id)}>
                 <div className="nm">
-                  <b>{o.name}</b> <span className="badge">{o.cycle}</span>
+                  <div className="tt"><b>{o.name}</b><span className="badge">{o.cycle}</span></div>
                   <div className="src">{asOf(o)} {o.delayed && <span className="badge delay">갱신 지연</span>}</div>
                 </div>
                 {AX.map(([k, l]) => {
@@ -75,7 +79,7 @@ export function Signals({ list }: { list: Indicator[] }) {
                   return (
                     <div key={k}>
                       <div className="meta" style={{ marginBottom: 2 }}>{l}</div>
-                      <div className="cell"><Dot s={o.regSig?.[k]} /><div><span className="v">{fmt(o, last(a))}</span><div className="d">{delta(o, a)}</div></div></div>
+                      <div className="cell"><span className="v">{fmt(o, last(a))}</span><Delta text={delta(o, a)} /></div>
                     </div>
                   );
                 })}
@@ -86,43 +90,38 @@ export function Signals({ list }: { list: Indicator[] }) {
                   <div className="mini">
                     {AX.map(([k, l]) => (
                       <div key={k}>
-                        <div className="meta">{l} · 최근 12{o.cycle === '주간' ? '주' : '개월'} · {o.regSig?.[k] ? `${SIG_LAB[o.regSig[k].c]}: ${o.regSig[k].why}` : ''}</div>
-                        <LineChart height={130} series={[{ values: o.reg?.[k] ?? [], color: SIG_COLOR[o.regSig?.[k]?.c ?? 'neutral'] }]} labels={o.labels} zero={false} dec={o.dec} label={`${l} ${o.name} 추이`} />
+                        <div className="meta">{l} · 최근 12{o.cycle === '주간' ? '주' : '개월'}</div>
+                        <LineChart height={130} series={[{ values: o.reg?.[k] ?? [], color: trendColor(o.reg?.[k] ?? []) }]} labels={o.labels} zero={false} dec={o.dec} label={`${l} ${o.name} 추이`} />
                       </div>
                     ))}
                   </div>
-                  <p className="meta" style={{ marginTop: 8 }}>규칙: {o.rule}</p>
+                  {o.id === 'supply' && <p className="meta" style={{ marginTop: 8 }}>100보다 높으면 사려는 사람이, 낮으면 팔려는 사람이 더 많다는 뜻이에요</p>}
                 </div>
               )}
             </div>
           );
         })}
-      </div>
-
-      {bottom.length > 0 && (
-        <div className="scards">
-          {bottom.map((o) => {
-            const a = o.nat ?? [];
-            const lo = Math.min(...a.filter((x): x is number => x != null));
-            return (
-              <div className="scard" key={o.id}>
-                <div>
-                  <div className="meta">{o.name} · {o.cycle} · 전국</div>
-                  <div className="sv">{fmt(o, last(a))} <span className="meta">{delta(o, a)}</span></div>
+        {bottom.map((o) => {
+          const a = o.nat ?? [];
+          const lo = Math.min(...a.filter((x): x is number => x != null));
+          return (
+            <div className="srow" key={o.id}>
+              <div className="top static">
+                <div className="nm">
+                  <div className="tt"><b>{o.name}</b><span className="badge">{o.cycle}</span></div>
+                  <div className="src">{asOf(o)} {o.delayed && <span className="badge delay">갱신 지연</span>}</div>
                 </div>
-                <Spark values={a.map((v) => (v == null ? null : v - lo))} color="var(--content-high)" zero={false} />
-                <div className="sig full"><Dot s={o.natSig} /><span>{o.natSig ? SIG_LAB[o.natSig.c] : '–'} · {o.natSig?.why}</span></div>
-                <div className="meta full">{asOf(o)}</div>
+                <div>
+                  <div className="meta" style={{ marginBottom: 2 }}>전국</div>
+                  <div className="cell"><span className="v">{fmt(o, last(a))}</span><Delta text={delta(o, a)} /></div>
+                </div>
+                <div className="sp"><Spark area values={a.map((v) => (v == null ? null : v - lo))} color={trendColor(a)} zero={false} /></div>
               </div>
-            );
-          })}
-        </div>
-      )}
-
-      <div className="legend2">
-        <span><i className="dot up" />상승 우호</span><span><i className="dot neutral" />중립</span><span><i className="dot down" />하락 우호</span>
-        <span>신호는 공개 규칙으로 붙이며 종합 판단은 하지 않아요</span>
+            </div>
+          );
+        })}
       </div>
+
     </>
   );
 }
