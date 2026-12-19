@@ -47,6 +47,9 @@ export function RegionMap({ m }: { m: MapData }) {
 
   const avg = (fn: (r: MapRegion) => N[]) => { const arrs = list.map(fn); return arrs[0].map((_, i) => { const v = arrs.map((a) => a[i]).filter((x): x is number => x != null); return v.length ? v.reduce((s, x) => s + x, 0) / v.length : null; }); };
   const weekly = span === 'w' || k < 12;
+  // 추이선 색은 선택한 칸에 적힌 변동률의 방향을 따른다
+  const curDir = cur ? dir(val(cur)) : '';
+  const curColor = curDir === 'up' ? 'var(--price-up)' : curDir === 'down' ? 'var(--price-down)' : 'var(--price-flat)';
   const curSeries = cur ? (weekly ? cur.chg.slice(-12) : cumPath(cur.idx, k)) : [];
   const avgSeries = weekly ? avg((r) => r.chg.slice(-12)) : avg((r) => cumPath(r.idx, k));
   const labels = (weekly ? m.weeks.slice(-12) : m.weeks.slice(-(k + 1))).map(md);
@@ -84,7 +87,7 @@ export function RegionMap({ m }: { m: MapData }) {
             <div>
               <h3 style={{ font: 'var(--heading-h6)' }}>{label(cur)} 추이</h3>
               <div className="meta">{weekly ? '최근 12주 주간 변동률(%)' : `${SPAN_LAB[span]} 누적 변동률(%)`} · 점선은 {axis === 'seoul' ? '서울' : '경기·인천'} 평균</div>
-              <LineChart series={[{ values: curSeries, color: 'var(--price-up)' }, { values: avgSeries, color: 'var(--content-low)', dashed: true }]} labels={labels} label={`${label(cur)} 변동률 추이`} />
+              <LineChart series={[{ values: curSeries, color: curColor }, { values: avgSeries, color: 'var(--content-low)', dashed: true }]} labels={labels} label={`${label(cur)} 변동률 추이`} />
             </div>
           )}
           <div className="rank">

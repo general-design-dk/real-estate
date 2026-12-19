@@ -12,7 +12,8 @@ export const viewport: Viewport = { width: 'device-width', initialScale: 1 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="ko">
+    // 다크 모드는 아직 지원하지 않아 라이트로 고정한다. 지원할 때 data-theme을 지운다 (docs/design.md 2.5)
+    <html lang="ko" data-theme="light">
       <head>
         <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
       </head>

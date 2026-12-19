@@ -1,7 +1,7 @@
 # 스타일 가이드: 쇼미더부동산
 
 > 사이드프로젝트 · 작성일 2026-12-07 · 버전 v0.1
-> 원본 토큰: [design/variables.json](../design/variables.json) (Figma 변수 내보내기) · 관련 문서: [03_prd.md](03_prd.md), [04_tech.md](04_tech.md)
+> 원본 토큰: [design/variables.json](../design/variables.json) (Figma 변수 내보내기) · 관련 문서: [03_prd.md](03_prd.md), [04_tech.md](04_tech.md), [design.md](design.md)(구현된 화면 디자인)
 
 이 문서는 화면을 만들 때 쓰는 **디자인 토큰(변수)의 이름과 쓰는 규칙**을 정리한다. 값(색·크기)은 서비스를 만들면서 계속 바뀐다. 그래서 이 문서가 지키려는 것은 값이 아니라 **이름과 쓰임새**다.
 
@@ -63,7 +63,7 @@ heading-h4              → --heading-h4 (또는 같은 이름의 클래스 .hea
 ```
 
 - 색은 8자리 hex(`#000000A6`)로 투명도를 포함한다. 그대로 CSS에 쓸 수 있다.
-- 다크 모드는 `[data-theme=dark]` 또는 `prefers-color-scheme`에서 같은 변수 이름에 다크 값을 넣는다. 컴포넌트 코드는 모드를 몰라도 된다.
+- 다크 모드는 `[data-theme=dark]` 또는 `prefers-color-scheme`에서 같은 변수 이름에 다크 값을 넣는다. 컴포넌트 코드는 모드를 몰라도 된다. 지금은 라이트로 고정되어 있다([design.md](design.md) 2.5).
 
 ## 3. 색 쓰임새
 
@@ -109,6 +109,8 @@ heading-h4              → --heading-h4 (또는 같은 이름의 클래스 .hea
 | `label-*` | 100%, 자간 0 | 한 줄로 끝나는 짧은 글: 버튼, 뱃지, 탭, 세그먼트, 표 머리 |
 | `heading-h7` ~ `heading-h1` | 125% | 제목. 숫자가 작을수록 크다 |
 | `display-*` | 125% | 아주 큰 숫자·히어로 문구 |
+
+> 아래 표는 프로토타입 때의 권장값이다. 지금 화면에 실제로 쓰는 크기는 [design.md](design.md) 3장을 본다.
 
 **화면 요소별 권장 (현재 프로토타입 기준)**
 
@@ -353,3 +355,4 @@ heading-h4              → --heading-h4 (또는 같은 이름의 클래스 .hea
 | 2026-12-13 | `system/blue/default`(라이트)를 `#0888DE` → `#1E6AD8`로 임시 변경(`overrides.json`). 하락 파랑이 상승 빨강(`#DA0B2E`)보다 약해 보여 밝기(L\*)를 46 수준으로 맞춤 |
 | 2026-12-18 | 선행 신호의 상승·하락 우호 표시와 `--signal-*` 별칭 제거, 변화량·그래프를 방향 색으로 통일. 히트맵·게이지 모서리 0, 신고가 태그는 `system/red/low` 배경에 `system/red/high` 글자 |
 | 2026-12-19 | 페이지 배경 `bg/dim`(라이트)을 `#F5F7FA` → `#FCFDFE`로 밝게 임시 변경(`overrides.json`). 로고와 섹션 제목 아이콘(28px, `public/icons`) 추가 |
+| 2026-12-19 | 다크 모드는 당분간 지원하지 않기로 하고 라이트로 고정(`<html data-theme="light">`). 다크 토큰 값은 나중을 위해 유지 |
