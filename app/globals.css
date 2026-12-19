@@ -15,7 +15,7 @@
   --delay-fg: var(--system-orange-high);
 
   /* 비어 있는 토큰 (가이드 7장). Figma에 추가되기 전까지 여기에만 둔다 */
-  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 20px; --space-6: 24px; --space-8: 32px; --space-10: 40px; --space-12: 48px; --section-gap: 54px;
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 20px; --space-6: 24px; --space-8: 32px; --space-10: 40px; --space-12: 48px; --section-gap: 46px;
   --radius-sm: 6px; --radius-md: 8px; --radius-lg: 12px; --radius-full: 999px;
   --shadow-sm: var(--shadow-sm-light);
   --shadow-md: var(--shadow-md-light);
@@ -51,7 +51,7 @@ a { color: inherit; }
 
 /* 섹션 */
 .section { padding-block: calc(var(--section-gap) / 2); }
-.section:first-child { padding-top: var(--space-12); }
+.section:first-child { padding-top: var(--space-8); }
 /* 섹션 제목: 타이틀 아래에 부제(기준일·출처·설명) */
 .sh { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-1); margin-bottom: var(--space-4); }
 /* 부제가 날짜처럼 짧을 때: 제목 옆에 글자 밑선을 맞춰 한 줄로 */
