@@ -10,8 +10,11 @@ export const has = (k: string) => !!process.env[k]?.trim();
 
 export const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
+// GitHub 서버에서 국내 기관으로 가는 연결이 간헐적으로 끊긴다 → 점점 길게 쉬며 다시 시도한다
+const BACKOFF = [2000, 5000, 10000, 20000];
+
 /** 타임아웃·재시도 붙인 fetch. 키가 들어간 URL은 로그에 남기지 않는다. */
-export async function get(url: string, { tries = 3, timeout = 30000, label = '' } = {}): Promise<string> {
+export async function get(url: string, { tries = BACKOFF.length + 1, timeout = 30000, label = '' } = {}): Promise<string> {
   let last: unknown;
   for (let i = 0; i < tries; i++) {
     try {
@@ -20,10 +23,12 @@ export async function get(url: string, { tries = 3, timeout = 30000, label = '' 
       return await res.text();
     } catch (e) {
       last = e;
-      await sleep(800 * (i + 1));
+      if (i < tries - 1) await sleep(BACKOFF[Math.min(i, BACKOFF.length - 1)]);
     }
   }
-  throw new Error(`${label || '요청'} 실패: ${(last as Error)?.message ?? last}`);
+  // 'fetch failed'만으로는 원인을 알 수 없어 오류 코드(예: UND_ERR_CONNECT_TIMEOUT)를 함께 남긴다
+  const err = last as Error & { cause?: { code?: string } };
+  throw new Error(`${label || '요청'} 실패: ${err?.message ?? last}${err?.cause?.code ? ` (${err.cause.code})` : ''}`);
 }
 export const getJson = async <T = any>(url: string, o?: Parameters<typeof get>[1]): Promise<T> => JSON.parse(await get(url, o));
 

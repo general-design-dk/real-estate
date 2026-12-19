@@ -39,6 +39,8 @@ async function fetchMonth(key: string, lawd: string, ymd: string): Promise<Item[
 
 const num = (s: string | undefined) => (s == null ? NaN : +String(s).replace(/,/g, '').trim());
 
+const collected = new Set<string>(); // 이번 실행에서 이미 받은 시군구 (마지막 재시도 때 건너뛴다)
+
 export async function collectMolit(backfill: boolean) {
   const key = env('DATA_GO_KR_API_KEY');
   const today = todayKST();
@@ -48,6 +50,7 @@ export async function collectMolit(backfill: boolean) {
   let calls = 0, saved = 0;
   try {
     for (const [lawd, region] of Object.entries(codes)) {
+      if (collected.has(lawd)) continue;
       const rows: any[] = [];
       for (const ymd of yms) {
         const items = await fetchMonth(key, lawd, ymd);
@@ -78,6 +81,7 @@ export async function collectMolit(backfill: boolean) {
           if (error) throw new Error(`trades 해제 갱신 실패: ${error.message}`);
         }
       }
+      collected.add(lawd);
     }
     await setStatus('molit', '국토부 아파트 매매 실거래', true, `호출 ${calls}회 · 신규 ${saved}건 (전용 ${AREA_MIN}~${AREA_MAX}㎡)`, today);
   } catch (e) {

@@ -103,6 +103,8 @@ async function fetchData(tbl: string, cycle: string, q: Record<string, string>):
   return out;
 }
 
+const collected = new Set<string>(); // 이번 실행에서 이미 받은 통계 (마지막 재시도 때 건너뛴다)
+
 /**
  * 수집. backfill이면 상위 지역(전국·서울·경기·인천)은 처음부터, 시군구는 최근 3년.
  * 평소에는 마지막 저장 시점 몇 주 전부터 다시 받아 덮어쓴다(수정 발표 반영).
@@ -111,6 +113,7 @@ export async function collectRone(backfill: boolean) {
   const done: string[] = [];
   const notes: string[] = [];
   for (const t of RONE_TABLES) {
+    if (collected.has(t.metric)) continue;
     try {
       const tbl = await resolveTable(t);
       if (!tbl) {
@@ -143,6 +146,7 @@ export async function collectRone(backfill: boolean) {
       push(await fetchData(tbl, t.cycle, { START_WRTTIME: startRecent, ...itm }));
       const n = await upsertSeries(rows);
       const latest = rows.reduce((m, r) => (r.period > m ? r.period : m), '');
+      collected.add(t.metric);
       done.push(`${t.label} ${n}건 (최신 ${latest})`);
       if (t.metric === 'rone.sale_index.w') await setStatus('rone', '한국부동산원 R-ONE', true, `통계표 ${tbl}`, latest);
     } catch (e) {

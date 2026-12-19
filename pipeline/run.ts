@@ -4,7 +4,7 @@
 //       npm run pipeline:backfill   (처음 한 번: 과거 데이터 채우기)
 //       npm run pipeline -- --only=rone,ecos   (일부만)
 //       npm run pipeline -- --only=none --ai-force   (오늘의 AI 분석만 다시 쓰기)
-import { has } from './lib';
+import { db, has, sleep } from './lib';
 import { collectRone } from './sources/rone';
 import { collectEcos } from './sources/ecos';
 import { collectKosis } from './sources/kosis';
@@ -26,19 +26,31 @@ const STEPS: { name: string; key: string; fn: (b: boolean) => Promise<string[]> 
 async function main() {
   const t0 = Date.now();
   let failed = 0;
-  for (const s of STEPS) {
-    if (only && !only.includes(s.name)) continue;
-    if (!has(s.key)) {
-      console.log(`· ${s.name}: ${s.key} 없음 → 건너뜀`);
-      continue;
-    }
+  const steps = STEPS.filter((s) => {
+    if (only && !only.includes(s.name)) return false;
+    if (!has(s.key)) console.log(`· ${s.name}: ${s.key} 없음 → 건너뜀`);
+    return has(s.key);
+  });
+  const runStep = async (s: (typeof STEPS)[number]): Promise<boolean> => {
+    const since = new Date().toISOString();
     try {
       const r = await s.fn(backfill);
-      console.log(`✓ ${s.name}: ${r.join(' · ')}`);
+      // 일부만 실패하면 예외 없이 상태에만 남는다 (예: 부동산원 보조 통계)
+      const { data } = await db().from('collect_status').select('message').like('source', `${s.name}%`).eq('ok', false).gte('last_run_at', since);
+      if (r.length) console.log(`✓ ${s.name}: ${r.join(' · ')}`);
+      for (const x of data ?? []) console.error(`✗ ${s.name} 일부: ${x.message}`);
+      return !data?.length;
     } catch (e) {
-      failed++;
       console.error(`✗ ${s.name}: ${(e as Error).message}`);
+      return false;
     }
+  };
+  const retry: typeof STEPS = [];
+  for (const s of steps) if (!(await runStep(s))) retry.push(s);
+  if (retry.length) {
+    console.log(`↻ 1분 뒤 실패한 기관만 한 번 더: ${retry.map((s) => s.name).join(', ')}`);
+    await sleep(60000);
+    for (const s of retry) if (!(await runStep(s))) failed++;
   }
 
   const dash = await compute();
@@ -58,7 +70,6 @@ async function main() {
   }
   // 알림: 실패가 하나라도 있으면 결과는 저장한 뒤 작업을 실패로 끝낸다 → GitHub가 실패 메일을 보낸다
   const problems: string[] = [];
-  const { db } = await import('./lib');
   const { data: st } = await db().from('collect_status').select('label,message,ok');
   for (const r of st ?? []) if (r.ok === false) problems.push(`${r.label}: ${r.message}`);
   if (dash.weekly) {
