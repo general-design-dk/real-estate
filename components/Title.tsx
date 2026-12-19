@@ -4,7 +4,7 @@ type Icon = 'ai' | 'trend' | 'heat' | 'map' | 'apt' | 'signal';
 export const Title = ({ icon, children }: { icon: Icon; children: React.ReactNode }) => (
   <h2 className="title-ic">
     {/* eslint-disable-next-line @next/next/no-img-element */}
-    <img src={`/icons/${icon}.svg`} alt="" width={32} height={32} />
+    <img src={`/icons/${icon}.svg`} alt="" width={28} height={28} />
     {children}
   </h2>
 );

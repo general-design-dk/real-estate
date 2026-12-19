@@ -56,10 +56,10 @@ a { color: inherit; }
 .sh { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-1); margin-bottom: var(--space-4); }
 /* 부제가 날짜처럼 짧을 때: 제목 옆에 글자 밑선을 맞춰 한 줄로 */
 .sh.inline { flex-direction: row; align-items: baseline; gap: var(--space-2); margin-bottom: var(--space-2); }
-.sh h2 { font: var(--heading-h4); color: var(--content-highest); }
+.sh h2 { font: var(--heading-h5); color: var(--content-highest); }
 /* 제목 왼쪽 32px 아이콘. 줄 높이를 아이콘에 맞춰 세로 가운데로 두고, 글자 밑선은 유지한다 */
-.sh h2.title-ic { position: relative; padding-left: calc(32px + var(--space-1)); line-height: 32px; }
-.title-ic img { position: absolute; left: 0; top: 0; width: 32px; height: 32px; }
+.sh h2.title-ic { position: relative; padding-left: calc(28px + var(--space-1)); line-height: 28px; }
+.title-ic img { position: absolute; left: 0; top: 0; width: 28px; height: 28px; }
 .sub { font: var(--text-xs); color: var(--content-medium); }
 .meta { font: var(--text-xs); color: var(--content-medium); }
 .row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); }
@@ -84,7 +84,7 @@ a { color: inherit; }
 /* 필터 아래 본 콘텐츠를 감싸는 흰 컨테이너 */
 .panel { padding: var(--space-5); background: var(--surface-default); border: 1px solid var(--border-default); border-radius: var(--radius-lg); }
 .card { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-4); background: var(--surface-default); border: 1px solid var(--border-default); border-radius: var(--radius-lg); }
-.card h3 { font: var(--heading-h5); font-weight: 500; color: var(--content-highest); }
+.card h3 { font: var(--heading-h6); font-weight: 500; color: var(--content-highest); }
 .card-h { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-2); }
 .big { font: var(--heading-h2); letter-spacing: var(--heading-h2-tracking); font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--content-highest); }
 .big.up { color: var(--price-up); }
@@ -92,7 +92,7 @@ a { color: inherit; }
 
 /* 오늘의 AI 분석 */
 .lede { display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-4); background: var(--surface-default); border: 1px solid var(--border-default); border-radius: var(--radius-lg); }
-.lede .txt { font: var(--text-medium-lg); letter-spacing: var(--text-medium-lg-tracking); color: var(--content-highest); }
+.lede .txt { font: var(--text-lg); letter-spacing: var(--text-lg-tracking); color: var(--content-highest); }
 .lede .disc { font: var(--text-2xs); color: var(--content-low); }
 
 /* 그래프 */
@@ -107,14 +107,14 @@ a { color: inherit; }
 .spark-lg { height: 72px; margin-top: var(--space-1); }
 .rate-head { display: flex; flex-direction: column; gap: 0; }
 .big.rate:not(.up):not(.down) { color: color-mix(in srgb, var(--content-high), var(--content-medium)); } /* 보합 숫자 */
-.big.rate { display: inline-flex; align-items: center; gap: 4px; font: var(--heading-h3); letter-spacing: var(--heading-h3-tracking); }
-.big .arrow { width: 15px; height: 13px; flex: none; }
+.big.rate { display: inline-flex; align-items: center; gap: 4px; font: var(--heading-h4); letter-spacing: var(--heading-h4-tracking); }
+.big .arrow { width: 12px; height: 10px; flex: none; }
 .fig { position: relative; height: 190px; }
 .fig svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .axis-text { font: var(--text-2xs); fill: var(--content-medium); }
 
 /* 공포·과열 지수 */
-.tcard .big small { font: var(--heading-h6); margin-left: var(--space-2); color: var(--content-high); }
+.tcard .big small { font: var(--text-medium-sm); margin-left: var(--space-2); color: var(--content-high); }
 .gauge {
   /* 7구간 단색: 극단적 공포·공포·약한 공포·중립·약한 과열·과열·극단적 과열 (구간 경계 15·30·45·55·70·85) */
   --g1: var(--index-fear);
@@ -229,7 +229,8 @@ td.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowra
 
 /* 선행 신호 */
 .rate-cards { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); margin-bottom: var(--space-2); }
-.rate-cards .big, .tcard .big { font: var(--heading-h3); letter-spacing: var(--heading-h3-tracking); }
+.rate-cards .big { font: var(--heading-h4); letter-spacing: var(--heading-h4-tracking); }
+.tcard .big { font: var(--heading-h3); letter-spacing: var(--heading-h3-tracking); }
 .sigl { display: flex; flex-direction: column; gap: var(--space-2); }
 .srow { border: 1px solid var(--border-default); border-radius: var(--radius-lg); overflow: hidden; background: var(--surface-default); }
 .srow .top { all: unset; box-sizing: border-box; display: grid; width: 100%; grid-template-columns: minmax(200px, 1.5fr) repeat(3, minmax(0, 1fr)) 16px; gap: var(--space-3); align-items: center; padding: var(--space-3) var(--space-4); cursor: pointer; }
@@ -265,9 +266,9 @@ footer.site-footer { margin-top: var(--space-8); background: var(--surface-defau
 /* 회색. 로고 조각이 서로 겹쳐 있어 반투명 색 대신 전체 투명도로 낮춘다 (content-low와 같은 40%) */
 .foot-brand { display: block; width: auto; height: 20px; color: var(--content-highest); opacity: 0.4; }
 .foot-copy { display: block; margin-top: var(--space-1); font: var(--text-xs); color: var(--content-low); }
-.foot-sns { display: flex; gap: var(--space-2); }
-.foot-sns a { display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--radius-full, 999px); background: var(--surface-high); color: var(--content-medium); }
-.foot-sns a:hover { background: var(--surface-highest); color: var(--content-highest); }
+.foot-sns { display: flex; margin-right: -11px; } /* 누르는 영역(40px)은 두고 로고 끝을 오른쪽 선에 맞춘다 */
+.foot-sns a { display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--radius-full, 999px); color: var(--content-low); }
+.foot-sns a:hover { color: var(--content-highest); }
 .foot-note { margin: 0; font: var(--text-xs); color: var(--content-low); }
 .foot-bottom { margin-top: var(--space-5); display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); font: var(--text-xs); }
 .foot-link { padding: 4px 10px; border: 1px solid var(--border-default); border-radius: var(--radius-full, 999px); color: var(--content-low); text-decoration: none; font: var(--label-xs); }

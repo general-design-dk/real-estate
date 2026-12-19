@@ -27,7 +27,7 @@ export default async function Page() {
           {d.ai ? (
             <div className="lede">
               <p className="txt">{d.ai.text}</p>
-              <p className="disc">{d.ai.fallback ? '공개 통계로 자동 작성한 문장입니다' : `${d.ai.src?.includes('뉴스') ? '공개 통계와 뉴스를' : '공개 통계를'} 종합해 AI가 쓴 의견입니다`} · 투자 조언이 아닙니다</p>
+              <p className="disc">{d.ai.fallback ? '공개 통계로 자동 작성한 문장입니다' : `${d.ai.src?.includes('뉴스') ? '공개 통계와 뉴스를' : '공개 통계를'} 종합해 AI가 쓴 의견입니다`}</p>
             </div>
           ) : <p className="empty-inline">아직 분석 문장이 없어요.</p>}
         </section>
