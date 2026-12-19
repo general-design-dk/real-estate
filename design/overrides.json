@@ -8,7 +8,8 @@
       "accent/primary/lowest": "#F5F7FA",
       "accent/primary/on-primary": "#FFFFFF",
       "accent/primary/on-inverted": "#FFFFFF",
-      "system/blue/default": "#1E6AD8"
+      "system/blue/default": "#1E6AD8",
+      "bg/dim": "#FCFDFE"
     },
     "dark": {
       "accent/primary/default": "#FFFFFF",

@@ -8,6 +8,7 @@ import { cumFromIdx, cumPath, dir, pct, dateDot } from '@/lib/format';
 import { sparkShape } from '@/lib/spark';
 import { useMorph } from '@/lib/useMorph';
 import type { RateSeries, Weekly } from '@/lib/types';
+import { Title } from '@/components/Title';
 
 type Per = '12' | '52' | '156' | 'all';
 
@@ -50,7 +51,7 @@ export function RateSummary({ w }: { w: Weekly }) {
   return (
     <>
       <div className="sh">
-        <h2>{perLab} 변동률·추이</h2>
+        <Title icon="trend">{perLab} 변동률·추이</Title>
         <span className="sub">{vizLab} · {dateDot(w.asOf)} 기준 · 한국부동산원</span>
       </div>
       <div className="row seg-fill" style={{ marginBottom: 12 }}>

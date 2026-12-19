@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import Link from 'next/link';
 import { Footer } from '@/components/Footer';
+import { Logo } from '@/components/Logo';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -18,7 +19,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <header className="site-header">
           <div className="wrap">
-            <Link href="/" className="brand"><b>쇼미더부동산</b><span>부동산 흐름을 한눈에</span></Link>
+            <Link href="/" className="brand"><Logo className="logo" /><span>부동산 흐름을 한눈에</span></Link>
           </div>
         </header>
         {children}

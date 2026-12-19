@@ -5,6 +5,7 @@ import { TempCards } from '@/components/TempCards';
 import { RegionMap } from '@/components/RegionMap';
 import { TopTable } from '@/components/TopTable';
 import { Signals } from '@/components/Signals';
+import { Title } from '@/components/Title';
 
 export const revalidate = 3600; // 파이프라인이 재검증을 요청하면 즉시, 아니면 1시간마다
 
@@ -20,7 +21,7 @@ export default async function Page() {
       <main className="wrap">
         <section className="section">
           <div className="sh inline">
-            <h2>오늘의 AI 분석</h2>
+            <Title icon="ai">오늘의 AI 분석</Title>
             {d.ai && <span className="sub">{kstDate(d.ai.createdAt)}</span>}
           </div>
           {d.ai ? (
@@ -37,7 +38,7 @@ export default async function Page() {
 
         <section className="section">
           <div className="sh">
-            <h2>공포·과열 지수</h2>
+            <Title icon="heat">공포·과열 지수</Title>
             <span className="sub">지금 시장이 과거 10년 중 어느 쪽에 가까운지(공포 0 ~ 과열 100). 현재 상태이며 예측이 아니에요</span>
           </div>
           {d.temp ? <TempCards t={d.temp} /> : <p className="empty-inline">계산에 필요한 데이터가 아직 부족해요.</p>}
@@ -52,12 +53,12 @@ export default async function Page() {
         </section>
 
         <section className="section">
-          {d.map ? <RegionMap m={d.map} /> : <><div className="sh"><h2>지역별 변동률</h2></div><p className="empty-inline">시군구 데이터 수집 전이에요.</p></>}
+          {d.map ? <RegionMap m={d.map} /> : <><div className="sh"><Title icon="map">지역별 변동률</Title></div><p className="empty-inline">시군구 데이터 수집 전이에요.</p></>}
         </section>
 
         <section className="section">
           <div className="sh">
-            <h2>이번 주 국평 최고가 TOP 10</h2>
+            <Title icon="apt">이번 주 국평 최고가 TOP 10</Title>
             {d.top && <span className="sub">전용 83~86㎡ · 단지별 최고가 1건 · 최근 30일({md(d.top.from)}~{md(d.top.to)}) 계약 · 해제 거래 제외 · 국토교통부 실거래가</span>}
           </div>
           {d.top ? <TopTable t={d.top} /> : <p className="empty-inline">실거래 데이터 수집 전이에요.</p>}
@@ -65,7 +66,7 @@ export default async function Page() {
 
         <section className="section">
           <div className="sh">
-            <h2>선행 신호</h2>
+            <Title icon="signal">선행 신호</Title>
             <span className="sub">가격보다 먼저 움직이는 지표. 항목을 누르면 지역별 추이가 보여요</span>
           </div>
           {d.signals.length ? <Signals list={d.signals} /> : <p className="empty-inline">지표 수집 전이에요.</p>}

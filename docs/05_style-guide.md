@@ -352,3 +352,4 @@ heading-h4              → --heading-h4 (또는 같은 이름의 클래스 .hea
 | 2026-12-13 | 페이지 배경을 `bg/dim`(`#F5F7FA`)으로 사용. 카드·컨테이너는 `surface/default` 흰색 유지. AI 한 줄 박스도 흰색 서페이스 + 테두리로 맞춤. 상단 헤더 고정 해제 |
 | 2026-12-13 | `system/blue/default`(라이트)를 `#0888DE` → `#1E6AD8`로 임시 변경(`overrides.json`). 하락 파랑이 상승 빨강(`#DA0B2E`)보다 약해 보여 밝기(L\*)를 46 수준으로 맞춤 |
 | 2026-12-18 | 선행 신호의 상승·하락 우호 표시와 `--signal-*` 별칭 제거, 변화량·그래프를 방향 색으로 통일. 히트맵·게이지 모서리 0, 신고가 태그는 `system/red/low` 배경에 `system/red/high` 글자 |
+| 2026-12-19 | 페이지 배경 `bg/dim`(라이트)을 `#F5F7FA` → `#FCFDFE`로 밝게 임시 변경(`overrides.json`). 로고와 섹션 제목 아이콘(32px, `public/icons`) 추가 |

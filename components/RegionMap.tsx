@@ -6,6 +6,7 @@ import { Arrow } from './Arrow';
 import { Seg } from './Seg';
 import { cumFromIdx, cumPath, dateDot, md, pct, dir } from '@/lib/format';
 import type { MapData, MapRegion, N } from '@/lib/types';
+import { Title } from '@/components/Title';
 
 // 타일 위치 (열, 행)
 const POS: Record<string, [number, number]> = {
@@ -53,7 +54,7 @@ export function RegionMap({ m }: { m: MapData }) {
   return (
     <>
       <div className="sh">
-        <h2>지역별 변동률</h2>
+        <Title icon="map">지역별 변동률</Title>
         <span className="sub">{span === 'w' ? `${dateDot(m.asOf)} 기준 · 한국부동산원` : `${SPAN_LAB[span]} 누적 · 매매가격지수로 계산`}</span>
       </div>
       <div className="row seg-fill" style={{ marginBottom: 12 }}>
