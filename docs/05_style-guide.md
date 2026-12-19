@@ -1,7 +1,7 @@
 # 스타일 가이드: 쇼미더부동산
 
 > 사이드프로젝트 · 작성일 2026-12-07 · 버전 v0.1
-> 원본 토큰: [design/variables.json](../design/variables.json) (Figma 변수 내보내기) · 관련 문서: [03_prd.md](03_prd.md), [04_tech.md](04_tech.md), [design.md](design.md)(구현된 화면 디자인)
+> 원본 토큰: [design/variables.json](../design/variables.json) (Figma 변수 내보내기) · 관련 문서: [03_prd.md](03_prd.md), [04_tech.md](04_tech.md), [design.md](design.md)(화면 디자인 기준)
 
 이 문서는 화면을 만들 때 쓰는 **디자인 토큰(변수)의 이름과 쓰는 규칙**을 정리한다. 값(색·크기)은 서비스를 만들면서 계속 바뀐다. 그래서 이 문서가 지키려는 것은 값이 아니라 **이름과 쓰임새**다.
 
@@ -110,7 +110,7 @@ heading-h4              → --heading-h4 (또는 같은 이름의 클래스 .hea
 | `heading-h7` ~ `heading-h1` | 125% | 제목. 숫자가 작을수록 크다 |
 | `display-*` | 125% | 아주 큰 숫자·히어로 문구 |
 
-> 아래 표는 프로토타입 때의 권장값이다. 지금 화면에 실제로 쓰는 크기는 [design.md](design.md) 3장을 본다.
+> 아래 표는 프로토타입 때의 권장값이다. 화면에 쓰는 크기는 [design.md](design.md) 3장을 따른다.
 
 **화면 요소별 권장 (현재 프로토타입 기준)**
 
