@@ -18,7 +18,7 @@ export default function Sources() {
   return (
     <main className="wrap">
       <section className="section">
-        <div className="sh"><h2>화면 항목별 데이터 출처</h2><span className="sub">API에서 바로 받는 값과, 받은 값을 조합해 만드는 값을 구분해요</span></div>
+        <div className="sh"><h2>화면 항목별 데이터 출처</h2></div>
         <div className="scroll">
           <table className="stack">
             <thead><tr><th>화면 항목</th><th>원천 데이터</th><th>방식</th><th>계산·메모</th></tr></thead>
@@ -29,7 +29,6 @@ export default function Sources() {
             </tbody>
           </table>
         </div>
-        <p className="meta" style={{ marginTop: 12 }}>방문할 때마다 외부 API를 부르지 않아요. 매일 아침 한 번 수집·계산한 결과만 보여줘요.</p>
       </section>
     </main>
   );
