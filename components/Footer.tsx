@@ -30,7 +30,10 @@ export function Footer() {
           </div>
         </div>
         <div className="foot-bottom">
-          <p className="foot-note">공개 통계를 모아 보여줄 뿐 투자 조언이 아닙니다.</p>
+          <p className="foot-note">
+            개선 문의:{' '}
+            <a href="mailto:general.design.dk@gmail.com">general.design.dk@gmail.com</a>
+          </p>
           <Link href="/sources" className="foot-link">데이터 출처</Link>
         </div>
       </div>
