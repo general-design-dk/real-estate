@@ -23,8 +23,9 @@ export type TempRegion = {
 };
 export type Temp = { asOf: string; regions: TempRegion[] };
 
-export type MapRegion = { name: string; group: '서울' | '경기' | '인천'; idx: N[]; chg: N[] };
-export type MapData = { asOf: string; weeks: string[]; seoul: MapRegion[]; gi: MapRegion[] };
+/** med: 최근 3개월 국평(전용 83~86㎡) 실거래 중위가(만원). 거래가 적으면 null */
+export type MapRegion = { name: string; group: '서울' | '경기' | '인천'; idx: N[]; chg: N[]; med?: number | null; medN?: number };
+export type MapData = { asOf: string; weeks: string[]; seoul: MapRegion[]; gi: MapRegion[]; med?: { from: string; to: string; min: number } };
 
 export type Trade = {
   apt: string;

@@ -1,5 +1,5 @@
 // 국토교통부 아파트 매매 실거래가 (공공데이터포털 RTMSDataSvcAptTrade)
-// 서울 25개 구 + 경기 시군구의 전용 83~86㎡ 거래만 저장한다 (국평 TOP 10, 신고가 판단용).
+// 서울 25개 구 + 경기 시군구 + 인천 구·군의 전용 83~86㎡ 거래만 저장한다 (국평 TOP 10, 신고가 판단, 지역별 국평 중위가용).
 import { createHash } from 'node:crypto';
 import { XMLParser } from 'fast-xml-parser';
 import { db, env, get, setStatus, sleep, todayKST, addMonths } from '../lib';
@@ -12,6 +12,11 @@ export const SEOUL_CODES: Record<string, string> = {
 // 행정구역 개편(부천 구 부활, 화성 구 설치)에 대비해 옛 코드와 새 코드를 함께 둔다. 빈 응답은 무시된다.
 export const GG_CODES: Record<string, string> = {
   '41111': '수원시 장안구', '41113': '수원시 권선구', '41115': '수원시 팔달구', '41117': '수원시 영통구', '41131': '성남시 수정구', '41133': '성남시 중원구', '41135': '성남시 분당구', '41150': '의정부시', '41171': '안양시 만안구', '41173': '안양시 동안구', '41190': '부천시', '41192': '부천시 원미구', '41194': '부천시 소사구', '41196': '부천시 오정구', '41210': '광명시', '41220': '평택시', '41250': '동두천시', '41271': '안산시 상록구', '41273': '안산시 단원구', '41281': '고양시 덕양구', '41285': '고양시 일산동구', '41287': '고양시 일산서구', '41290': '과천시', '41310': '구리시', '41360': '남양주시', '41370': '오산시', '41390': '시흥시', '41410': '군포시', '41430': '의왕시', '41450': '하남시', '41461': '용인시 처인구', '41463': '용인시 기흥구', '41465': '용인시 수지구', '41480': '파주시', '41500': '이천시', '41550': '안성시', '41570': '김포시', '41590': '화성시', '41591': '화성시 만세구', '41593': '화성시 효행구', '41595': '화성시 병점구', '41597': '화성시 동탄구', '41610': '광주시', '41630': '양주시', '41650': '포천시', '41670': '여주시', '41800': '연천군', '41820': '가평군', '41830': '양평군',
+};
+
+// 2026.7 개편 뒤 코드. 옛 중구(28110)·동구(28140)·서구(28260)는 과거 거래까지 새 코드로 옮겨져 빈 응답이 온다.
+export const IC_CODES: Record<string, string> = {
+  '28125': '제물포구', '28155': '영종구', '28177': '미추홀구', '28185': '연수구', '28200': '남동구', '28237': '부평구', '28245': '계양구', '28275': '서해구', '28290': '검단구', '28710': '강화군', '28720': '옹진군',
 };
 
 const AREA_MIN = 83, AREA_MAX = 86;
@@ -41,12 +46,14 @@ const num = (s: string | undefined) => (s == null ? NaN : +String(s).replace(/,/
 
 const collected = new Set<string>(); // 이번 실행에서 이미 받은 시군구 (마지막 재시도 때 건너뛴다)
 
-export async function collectMolit(backfill: boolean) {
+/** opts는 일회성 보충용(예: 새로 넣은 지역만 몇 달치). 매일 실행은 인자 없이 부른다. */
+export async function collectMolit(backfill: boolean, opts: { only?: string; months?: number } = {}) {
   const key = env('DATA_GO_KR_API_KEY');
   const today = todayKST();
-  const months = backfill ? 24 : 2; // 신고 기한 30일 → 이번 달과 지난달을 매일 다시 받는다
+  const months = opts.months ?? (backfill ? 24 : 2); // 신고 기한 30일 → 이번 달과 지난달을 매일 다시 받는다
   const yms = [...Array(months)].map((_, i) => addMonths(today.slice(0, 7), -i).replace('-', ''));
-  const codes = { ...Object.fromEntries(Object.entries(SEOUL_CODES).map(([k, v]) => [k, `서울 ${v}`])), ...Object.fromEntries(Object.entries(GG_CODES).map(([k, v]) => [k, `경기 ${v}`])) };
+  const codes = { ...Object.fromEntries(Object.entries(SEOUL_CODES).map(([k, v]) => [k, `서울 ${v}`])), ...Object.fromEntries(Object.entries(GG_CODES).map(([k, v]) => [k, `경기 ${v}`])), ...Object.fromEntries(Object.entries(IC_CODES).map(([k, v]) => [k, `인천 ${v}`])) };
+  if (opts.only) for (const [k, v] of Object.entries(codes)) if (!v.startsWith(opts.only)) delete codes[k as keyof typeof codes];
   let calls = 0, saved = 0;
   try {
     for (const [lawd, region] of Object.entries(codes)) {

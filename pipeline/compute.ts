@@ -71,6 +71,37 @@ function buildMap(sale: Tab, weeks: string[]): MapData {
   return { asOf: w.at(-1)!, weeks: w, seoul, gi };
 }
 
+// ───────── 지역별 국평 중위가 ─────────
+const MED_DAYS = 90, MED_MIN = 5; // 최근 3개월, 5건 미만이면 표시하지 않는다
+/** 실거래 지역명 → 지도 칸 이름 (지도와 같은 규칙: 서울은 '구', 인천은 끝의 '구'를 뗀다. 경기는 시·군 단위로 묶는다) */
+export function tileName(region: string): string | null {
+  const [g, a] = region.split(' ');
+  if (!a) return null;
+  if (g === '서울') return a.replace(/구$/, '');
+  if (g === '인천') return `인천 ${a.replace(/구$/, '')}`;
+  if (g === '경기') return a.replace(/[시군]$/, '');
+  return null;
+}
+async function addMedians(map: MapData) {
+  const to = todayKST(), from = addDays(to, -MED_DAYS);
+  const rows: { region: string; amount: number }[] = [];
+  for (let f = 0; ; f += 1000) {
+    const { data, error } = await db().from('trades').select('region,amount').eq('canceled', false).gte('deal_date', from).order('id').range(f, f + 999);
+    if (error) throw new Error(error.message);
+    rows.push(...(data ?? []));
+    if (!data || data.length < 1000) break;
+  }
+  const by = new Map<string, number[]>();
+  for (const r of rows) { const n = tileName(r.region); if (n) (by.get(n) ?? by.set(n, []).get(n)!).push(r.amount); }
+  const median = (a: number[]) => { const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : Math.round((s[m - 1] + s[m]) / 2); };
+  for (const reg of [...map.seoul, ...map.gi]) {
+    const a = by.get(reg.name) ?? [];
+    reg.medN = a.length;
+    reg.med = a.length >= MED_MIN ? median(a) : null;
+  }
+  map.med = { from, to, min: MED_MIN };
+}
+
 // ───────── F10 공포·과열 지수 v0 ─────────
 const COMP_NAMES: Record<string, string> = { momentum: '가격 모멘텀', supply: '매수 심리', volume: '거래량', mortgage: '대출 금리 부담', unsold: '미분양' };
 
@@ -254,6 +285,7 @@ export async function compute(): Promise<Dashboard> {
   const temp = weekly ? buildTemp(weekly, supply, volume, mortgage, unsold) : null;
   const signals = buildSignals({ weekly, supply, volume, jratio, unsold, base, mortgage, hhl, permit, stale });
   const top = await buildTop().catch(() => null);
+  if (map) await addMedians(map).catch((e) => console.error(`✗ 국평 중위가: ${(e as Error).message}`));
   return { generatedAt: new Date().toISOString(), ai: null, weekly, temp, map, top, signals, status };
 }
 

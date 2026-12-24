@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react';
 import { LineChart } from './charts';
 import { Arrow } from './Arrow';
 import { Seg } from './Seg';
-import { cumFromIdx, cumPath, dateDot, md, pct, dir } from '@/lib/format';
+import { comma, cumFromIdx, cumPath, dateDot, md, pct, dir } from '@/lib/format';
 import type { MapData, MapRegion, N } from '@/lib/types';
 import { Title } from '@/components/Title';
 
@@ -23,6 +23,9 @@ function heat(v: number, m: number) {
   const a = Math.round(Math.abs(t) * 85) + 8;
   return { background: `color-mix(in srgb, ${base} ${a}%, var(--surface-default))`, color: a > 55 ? 'var(--static-white)' : 'var(--content-high)' };
 }
+
+/** 국평 중위가: 1억 이상은 소수 한 자리 억, 미만은 만 단위 */
+const won = (man: number) => (man >= 10000 ? `${(man / 10000).toFixed(1)}억` : `${comma(Math.round(man / 100) * 100)}만`);
 
 const rate = (v: N) => (
   <span className={dir(v)} role="img" aria-label={pct(v)}><Arrow d={dir(v)} />{v == null ? '–' : `${Math.abs(v).toFixed(2)}%`}</span>
@@ -57,8 +60,8 @@ export function RegionMap({ m }: { m: MapData }) {
   return (
     <>
       <div className="sh">
-        <Title icon="map">지역별 변동률</Title>
-        <span className="sub">{span === 'w' ? `${dateDot(m.asOf)} 기준 · 한국부동산원` : `${SPAN_LAB[span]} 누적 · 매매가격지수로 계산`}</span>
+        <Title icon="map">지역별 국평 중위가격 &amp; 변동률</Title>
+        <span className="sub">{span === 'w' ? `변동률 ${dateDot(m.asOf)} 기준 · 한국부동산원` : `변동률 ${SPAN_LAB[span]} 누적 · 매매가격지수로 계산`}{m.med && ` · 중위가 최근 3개월 전용 84㎡ 실거래(국토교통부)`}</span>
       </div>
       <div className="row seg-fill" style={{ marginBottom: 12 }}>
         <Seg label="지역" value={axis} onChange={(v) => { setAxis(v); setSel(''); }} options={[{ v: 'seoul', l: '서울' }, { v: 'gi', l: '경기·인천' }]} />
@@ -72,9 +75,12 @@ export function RegionMap({ m }: { m: MapData }) {
               const v = val(r);
               const [x, y] = POS[r.name];
               return (
-                <button type="button" key={r.name} className={`tile ${v == null || v === 0 ? '' : v > 0 ? 'up' : 'down'}`} aria-pressed={cur?.name === r.name} onClick={() => setSel(r.name)} style={{ gridColumn: x + 1, gridRow: y + 1, ...(v == null ? {} : heat(v, scale)) }} title={`${label(r)} ${pct(v)}`}>
+                <button type="button" key={r.name} className={`tile ${v == null || v === 0 ? '' : v > 0 ? 'up' : 'down'}`} aria-pressed={cur?.name === r.name} onClick={() => setSel(r.name)} style={{ gridColumn: x + 1, gridRow: y + 1, ...(v == null ? {} : heat(v, scale)) }} title={`${label(r)}${r.med ? ` 국평 중위가 ${won(r.med)}` : ''} ${pct(v)}`}>
                   <span>{r.name.startsWith('인천 ') ? <><em>인천 </em>{r.name.slice(3)}</> : r.name}</span>
-                  <b>{v == null ? '–' : `${v > 0 ? '+' : ''}${v.toFixed(2)}`}</b>
+                  <span className="rate">
+                    {m.med && <b>{r.med ? won(r.med) : '–'}</b>}
+                    {m.med ? <small>{v == null ? '–' : `${v > 0 ? '+' : ''}${v.toFixed(2)}`}</small> : <b>{v == null ? '–' : `${v > 0 ? '+' : ''}${v.toFixed(2)}`}</b>}
+                  </span>
                 </button>
               );
             })}
@@ -86,6 +92,7 @@ export function RegionMap({ m }: { m: MapData }) {
           {cur && (
             <div>
               <h3 style={{ font: 'var(--heading-h6)' }}>{label(cur)} 추이</h3>
+              {m.med && <div className="meta">국평 중위가 {cur.med ? `${won(cur.med)} (최근 3개월 ${cur.medN}건)` : `거래가 ${m.med.min}건 미만이라 표시하지 않아요`}</div>}
               <div className="meta">{weekly ? '최근 12주 주간 변동률(%)' : `${SPAN_LAB[span]} 누적 변동률(%)`} · 점선은 {axis === 'seoul' ? '서울' : '경기·인천'} 평균</div>
               <LineChart series={[{ values: curSeries, color: curColor }, { values: avgSeries, color: 'var(--content-low)', dashed: true }]} labels={labels} label={`${label(cur)} 변동률 추이`} />
             </div>
