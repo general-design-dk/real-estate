@@ -1,20 +1,32 @@
 import type { Metadata, Viewport } from 'next';
 import Link from 'next/link';
+import { Analytics } from '@/components/Analytics';
 import { Footer } from '@/components/Footer';
 import { Logo } from '@/components/Logo';
 import { SITE } from '@/lib/site';
 import './globals.css';
 
-const title = '쇼미더부동산 · 부동산 흐름을 한눈에';
-const description = '흩어진 부동산 정보를 한눈에. 주간 변동률, 공포·과열 지수, 지역별 지도, 국평 최고가, 선행 신호를 한 페이지에서.';
+const title = '쇼미더부동산 · 이번 주 서울·경기·전국 아파트값 흐름';
+const description = '서울·경기·전국 아파트값 주간 변동률과 공포·과열 지수, 서울·경기·인천 지역별 국평 중위가, 국평 실거래 최고가를 매주 한 페이지에. 한국부동산원·국토교통부 공개 통계 기반.';
 
 // 공유 이미지는 app/opengraph-image.jpg를 Next가 자동으로 붙인다
+// 검색 소유 확인 코드는 서치콘솔·서치어드바이저에서 받아 Vercel 환경변수로 넣는다 (공개되는 값)
+const verify = process.env.NEXT_PUBLIC_NAVER_SITE_VERIFICATION;
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
-  title,
+  title: { default: title, template: `%s · ${SITE.name}` },
   description,
+  applicationName: SITE.name,
+  keywords: ['아파트 주간 변동률', '서울 아파트값', '경기 아파트값', '국평 실거래가', '부동산 공포지수', '아파트 중위가격'],
+  alternates: { canonical: '/' },
+  robots: { index: true, follow: true },
+  formatDetection: { telephone: false },
   openGraph: { type: 'website', locale: 'ko_KR', siteName: SITE.name, url: '/', title, description },
   twitter: { card: 'summary_large_image', title, description },
+  verification: {
+    google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION,
+    ...(verify ? { other: { 'naver-site-verification': verify } } : {}),
+  },
 };
 export const viewport: Viewport = { width: 'device-width', initialScale: 1 };
 
@@ -33,6 +45,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </header>
         {children}
         <Footer />
+        <Analytics />
       </body>
     </html>
   );
