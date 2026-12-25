@@ -275,8 +275,8 @@ td.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowra
 .srow .chev { align-self: center; justify-self: end; margin-right: 8px; width: 8px; height: 8px; border-right: 1.5px solid var(--content-low); border-bottom: 1.5px solid var(--content-low); transform: rotate(-45deg); }
 .srow[data-open='true'] .chev { transform: rotate(45deg); }
 .srow .det { padding: var(--space-3) var(--space-4); border-top: 1px solid var(--border-default); background: var(--surface-default); }
-.cell { display: flex; flex-direction: column; gap: 2px; }
-.cell .v { font: var(--text-semibold-sm); font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--content-highest); }
+.cell { display: flex; flex-direction: column; gap: 0; } /* 메인 수치와 등락 사이를 촘촘하게 */
+.cell .v { font: var(--text-semibold-sm); line-height: 18px; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--content-highest); }
 .cell .d { display: flex; align-items: center; gap: 3px; font: var(--text-medium-xs); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .cell .d:not(.up):not(.down) { color: var(--content-medium); }
 .cell .arrow { width: 9px; height: 7px; flex: none; }
