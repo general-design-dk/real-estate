@@ -10,8 +10,8 @@ const title = '쇼미더부동산 · 이번 주 서울·경기·전국 아파트
 const description = '서울·경기·전국 아파트값 주간 변동률과 공포·과열 지수, 서울·경기·인천 지역별 국평 중위가, 국평 실거래 최고가를 매주 한 페이지에. 한국부동산원·국토교통부 공개 통계 기반.';
 
 // 공유 이미지는 app/opengraph-image.jpg를 Next가 자동으로 붙인다
-// 검색 소유 확인 코드는 서치콘솔·서치어드바이저에서 받아 Vercel 환경변수로 넣는다 (공개되는 값)
-const verify = process.env.NEXT_PUBLIC_NAVER_SITE_VERIFICATION;
+// 검색 소유 확인: 구글은 도메인 TXT 레코드로 확인했고, 네이버는 SITE.naverVerify(공개값)를 메타 태그로 넣는다
+const verify = process.env.NEXT_PUBLIC_NAVER_SITE_VERIFICATION || SITE.naverVerify;
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
   title: { default: title, template: `%s · ${SITE.name}` },
