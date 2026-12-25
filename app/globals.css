@@ -106,6 +106,16 @@ a { color: inherit; }
 .lede { display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-4); background: var(--surface-default); border: 1px solid var(--border-default); border-radius: var(--radius-lg); }
 .lede .txt { font: var(--text-lg); letter-spacing: var(--text-lg-tracking); color: var(--content-highest); }
 .lede .disc { font: var(--text-2xs); color: var(--content-low); }
+/* AI 분석 생성 연출: 스켈레톤(파랑→보라 반짝임) → 타이핑 → 출처 문구 */
+.lede .txt { position: relative; }
+.ai-rest { color: transparent; }
+.ai-skel { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; gap: 6px; }
+.ai-skel b { display: block; height: 10px; border-radius: var(--radius-full, 999px); background: linear-gradient(90deg, var(--system-blue-low), var(--system-purple-low), #E4ECFF, var(--system-purple-low), var(--system-blue-low)); background-size: 300% 100%; animation: ai-shimmer 1.2s linear infinite; }
+.ai-skel b:last-child { width: 62%; }
+@keyframes ai-shimmer { from { background-position: 100% 0; } to { background-position: -50% 0; } }
+.ai-caret { display: inline-block; width: 2px; height: 1em; margin-left: 1px; vertical-align: -0.12em; background: var(--system-purple-default); border-radius: 1px; }
+.lede .disc { transition: opacity .4s; }
+.ai-think .disc, .ai-type .disc { opacity: 0; }
 
 /* 그래프 */
 .spark { display: block; width: 100%; height: 40px; overflow: visible; } /* 끝점이 잘리지 않게 */
@@ -289,9 +299,33 @@ footer.site-footer { margin-top: var(--space-8); background: var(--surface-defau
 .foot-sns a { display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--radius-full, 999px); color: var(--content-low); }
 .foot-sns a:hover { color: var(--content-highest); }
 .foot-note { margin: 0; font: var(--text-xs); color: var(--content-low); }
-.foot-bottom { margin-top: var(--space-5); display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); font: var(--text-xs); }
-.foot-link { padding: 4px 10px; border: 1px solid var(--border-default); border-radius: var(--radius-full, 999px); color: var(--content-low); text-decoration: none; font: var(--label-xs); }
-.foot-link:hover { border-color: var(--content-medium); color: var(--content-highest); }
+.foot-bottom { margin-top: var(--space-5); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); font: var(--text-xs); }
+.foot-links { display: flex; gap: var(--space-3); }
+.foot-links a { font: var(--text-xs); color: var(--content-low); text-decoration: underline; text-underline-offset: 2px; white-space: nowrap; }
+.foot-links a:hover { color: var(--content-highest); }
+
+/* 문서형 페이지(개인정보 처리방침): 왼쪽 항목명, 오른쪽 내용. 좁은 화면에선 위아래로 */
+.doc { display: flex; flex-direction: column; margin: 0; }
+.doc-row { display: grid; grid-template-columns: 140px 1fr; gap: var(--space-4); padding: var(--space-4) 0; border-top: 1px solid var(--border-default); }
+.doc-row:first-child { border-top: 0; padding-top: 0; }
+.doc-row:last-child { padding-bottom: 0; }
+.doc dt { font: var(--text-medium-sm); color: var(--content-highest); }
+.doc dd { margin: 0; font: var(--text-sm); color: var(--content-medium); }
+.doc a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+@media (max-width: 600px) { .doc-row { grid-template-columns: 1fr; gap: var(--space-1); } }
+
+/* 404: 회색 집 + 물음표 */
+.nf { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; flex: 1; min-height: 420px; padding: 48px 0; }
+/* 짧은 페이지라도 푸터가 화면 아래에 붙도록: 본문이 남는 높이를 채운다 */
+body { display: flex; flex-direction: column; min-height: 100svh; }
+body > main { flex: 1 0 auto; width: 100%; } /* .wrap의 auto 여백 때문에 줄어들지 않게 */
+main:has(> .nf) { display: flex; flex-direction: column; }
+.nf-ic { width: 60px; height: 60px; color: var(--border-medium); }
+.nf-q { font: 700 21px/1 var(--font-sans); fill: var(--surface-default); }
+.nf h1 { margin-top: var(--space-5); font: var(--heading-h5); color: var(--content-highest); }
+.nf p { margin-top: var(--space-2); font: var(--text-sm); color: var(--content-medium); }
+.nf-btn { margin-top: var(--space-6); display: inline-flex; align-items: center; height: 40px; padding: 0 var(--space-5); border: 1px solid var(--border-default); border-radius: var(--radius-full, 999px); background: var(--surface-default); font: var(--label-md); color: var(--content-highest); text-decoration: none; }
+.nf-btn:hover { border-color: var(--content-medium); }
 
 /* 화면에는 안 보이고 검색엔진·스크린리더만 읽는 글 */
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }

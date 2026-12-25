@@ -34,7 +34,10 @@ export function Footer() {
             개선 문의:{' '}
             <a href="mailto:general.design.dk@gmail.com">general.design.dk@gmail.com</a>
           </p>
-          <Link href="/sources" className="foot-link">데이터 출처</Link>
+          <div className="foot-links">
+            <Link href="/privacy">개인정보 처리방침</Link>
+            <Link href="/sources">데이터 출처</Link>
+          </div>
         </div>
       </div>
     </footer>

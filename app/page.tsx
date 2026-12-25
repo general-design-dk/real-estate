@@ -6,6 +6,7 @@ import { RegionMap } from '@/components/RegionMap';
 import { TopTable } from '@/components/TopTable';
 import { Signals } from '@/components/Signals';
 import { Title } from '@/components/Title';
+import { AiLine } from '@/components/AiLine';
 import { SITE } from '@/lib/site';
 
 export const revalidate = 3600; // 파이프라인이 재검증을 요청하면 즉시, 아니면 1시간마다
@@ -49,10 +50,7 @@ export default async function Page() {
             {d.ai && <span className="sub">{kstDate(d.ai.createdAt)}</span>}
           </div>
           {d.ai ? (
-            <div className="lede">
-              <p className="txt">{d.ai.text}</p>
-              <p className="disc">{d.ai.fallback ? '공개 통계로 자동 작성한 문장입니다' : `${d.ai.src?.includes('뉴스') ? '공개 통계와 뉴스를' : '공개 통계를'} 종합해 AI가 쓴 의견입니다`}</p>
-            </div>
+            <AiLine text={d.ai.text} disc={d.ai.fallback ? '공개 통계로 자동 작성한 문장입니다' : `${d.ai.src?.includes('뉴스') ? '공개 통계와 뉴스를' : '공개 통계를'} 종합해 AI가 쓴 의견입니다`} />
           ) : <p className="empty-inline">아직 분석 문장이 없어요.</p>}
         </section>
 
