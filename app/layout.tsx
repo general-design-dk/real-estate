@@ -40,7 +40,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <header className="site-header">
           <div className="wrap">
-            <Link href="/" className="brand"><Logo className="logo" /><span>부동산 흐름을 한눈에</span></Link>
+            <Link href="/" className="brand"><Logo className="logo" blink /><span>부동산 흐름을 한눈에</span></Link>
           </div>
         </header>
         {children}
