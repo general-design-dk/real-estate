@@ -4,7 +4,7 @@
 //       npm run pipeline:backfill   (처음 한 번: 과거 데이터 채우기)
 //       npm run pipeline -- --only=rone,ecos   (일부만)
 //       npm run pipeline -- --only=none --ai-force   (오늘의 AI 분석만 다시 쓰기)
-import { db, has, sleep } from './lib';
+import { db, has, sleep, siteUrl } from './lib';
 import { collectRone } from './sources/rone';
 import { collectEcos } from './sources/ecos';
 import { collectKosis } from './sources/kosis';
@@ -65,7 +65,7 @@ async function main() {
   console.log(`✓ results 저장 (주간 기준 ${dash.weekly?.asOf ?? '-'}, 신호 ${dash.signals.length}개)`);
 
   if (has('SITE_URL') && has('REVALIDATE_TOKEN')) {
-    const res = await fetch(`${process.env.SITE_URL!.replace(/\/$/, '')}/api/revalidate`, { method: 'POST', headers: { authorization: `Bearer ${process.env.REVALIDATE_TOKEN}` } }).catch((e) => e);
+    const res = await fetch(`${siteUrl()}/api/revalidate`, { method: 'POST', headers: { authorization: `Bearer ${process.env.REVALIDATE_TOKEN}` } }).catch((e) => e);
     console.log(res instanceof Response && res.ok ? '✓ 웹 재검증 요청' : `✗ 웹 재검증 실패: ${res?.status ?? res?.message}`);
   }
   // 알림: 실패가 하나라도 있으면 결과는 저장한 뒤 작업을 실패로 끝낸다 → GitHub가 실패 메일을 보낸다

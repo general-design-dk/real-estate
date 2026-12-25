@@ -9,6 +9,9 @@ export const env = (k: string, required = true): string => {
 };
 export const has = (k: string) => !!process.env[k]?.trim();
 
+/** SITE_URL을 https://…/ 형태로 맞춘다 (변수에 budongsan.app처럼 주소만 넣어도 동작하게) */
+export const siteUrl = () => { const u = env('SITE_URL').replace(/\/$/, ''); return /^https?:\/\//.test(u) ? u : `https://${u}`; };
+
 export const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 // GitHub 서버에서 국내 기관으로 가는 연결이 간헐적으로 끊긴다 → 점점 길게 쉬며 다시 시도한다
@@ -24,7 +27,7 @@ async function fetchText(url: string, timeout: number): Promise<string> {
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     return await res.text();
   }
-  const relay = `${env('SITE_URL').replace(/\/$/, '')}/api/relay?u=${encodeURIComponent(url)}`;
+  const relay = `${siteUrl()}/api/relay?u=${encodeURIComponent(url)}`;
   const res = await fetch(relay, { headers: { authorization: `Bearer ${env('REVALIDATE_TOKEN')}` }, signal: AbortSignal.timeout(Math.max(timeout, 60000)) });
   const buf = Buffer.from(await res.arrayBuffer());
   const text = res.headers.get('x-relay-gzip') === '1' ? gunzipSync(buf).toString('utf8') : buf.toString('utf8');
