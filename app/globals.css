@@ -329,3 +329,39 @@ main:has(> .nf) { display: flex; flex-direction: column; }
 
 /* 화면에는 안 보이고 검색엔진·스크린리더만 읽는 글 */
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* 모바일: AI 분석(.lede)만 박스로 두고, 나머지 컨테이너는 배경·외곽선·좌우 여백을 빼서 데이터를 넓게 쓴다.
+   대신 항목 사이를 가는 디바이더로 나눈다. */
+@media (max-width: 600px) {
+  body { background: var(--surface-default); } /* 모바일은 페이지 전체를 흰 배경으로 */
+  .lede { background: var(--surface-medium); border-color: transparent; } /* AI 분석만 옅은 회색 박스 */
+  .seg { background: var(--surface-medium); } /* 필터 바탕도 AI 분석과 같은 회색 */
+  .card, .panel, .srow, .srow .det {
+    padding-inline: 0; background: none; border: 0; border-radius: 0; box-shadow: none;
+  }
+  .cards, .sigl { gap: 0; }
+  .card { padding-block: var(--space-4); border-bottom: 1px solid var(--border-default); }
+  .cards > .card:first-child { padding-top: 0; }
+  .panel { padding-block: 0; }
+  .mapgrid.panel, .scroll.panel:has(.top10) { padding: 0; }
+  .tile b { font-size: 11px; } /* 지역 히트맵 가격: 10px → 11px (지역명과 같은 크기) */
+  /* 지역 히트맵 칸: 정사각형 대신 위아래 여백을 조금 주고, 지역명·가격·변동률 사이도 살짝 띄운다 */
+  .tile, .tile:has(.rate small) { aspect-ratio: auto; padding-block: 7px; gap: 4px; }
+  .tile .rate { gap: 1px; }
+  /* 이번 주 변동률 카드: 왼쪽에 지역·숫자, 오른쪽에 그래프. '인천 데이터 미반영' 같은 보조 문구는 지역명 아래로 */
+  .rcard { display: grid; grid-template-columns: minmax(112px, auto) minmax(0, 1fr); grid-template-areas: 'h g' 'r g'; column-gap: var(--space-4); row-gap: var(--space-3); align-items: start; }
+  .cards:has(> .rcard) { margin-top: var(--space-6); } /* 필터와 첫 카드(서울) 사이 여백 */
+  .rcard .card-h { grid-area: h; flex-direction: column; align-items: flex-start; gap: 0; }
+  .rcard .rate-head { grid-area: r; align-self: end; }
+  .rcard .spark-lg { grid-area: g; align-self: stretch; width: 100%; height: auto; min-height: 64px; margin-top: 0; } /* 왼쪽 글자 높이만큼 세로로 꽉 채움 */
+  .srow { border-bottom: 1px solid var(--border-default); }
+  .srow .top { padding-inline: 0; }
+  .srow .det { padding-block: var(--space-3); border-top: 1px dashed var(--border-default); }
+  .srow .chev { margin-right: var(--space-4); } /* 쉐브론 오른쪽 여백 */
+  /* 누를 수 있는 선행 신호 항목: 떠오르는 효과 대신 배경만 살짝 어둡게 */
+  .srow, .srow:has(> .top:not(.static):hover) { box-shadow: none; transform: none; }
+  .srow .top:not(.static) { -webkit-tap-highlight-color: transparent; transition: background-color 0.15s ease;
+    /* 글자 위치는 그대로 두고, 어두워지는 영역만 좌우로 조금 넓힌다 */
+    width: calc(100% + 2 * var(--space-2)); margin-inline: calc(-1 * var(--space-2)); padding-inline: var(--space-2); }
+  .srow .top:not(.static):hover, .srow .top:not(.static):active { background: var(--surface-medium); }
+}

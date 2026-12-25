@@ -23,7 +23,7 @@ function RateCard({ name, a, kind, per, perLab, sub }: { name: string; a: RateSe
   const dec = per === '12' ? 2 : 1, d = dir(big, dec);
   const { ref, ready, num, shape } = useMorph<HTMLDivElement>(`${kind}|${per}`, { num: big ?? 0, shape: sparkShape(viz) });
   return (
-    <div className={`card ${ready ? '' : 'enter-pre'}`} ref={ref}>
+    <div className={`card rcard ${ready ? '' : 'enter-pre'}`} ref={ref}>
       <div className="card-h">
         <h3>{name}</h3>
         {sub && <span className="meta">{sub}</span>}
