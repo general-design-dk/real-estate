@@ -127,6 +127,7 @@ a { color: inherit; }
 @keyframes pulse { 0% { stroke-width: 7px; opacity: 0.35; } 75%, 100% { stroke-width: 24px; opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .pulse { animation: none; } }
 .spark-lg { height: 72px; margin-top: var(--space-1); }
+.spark .area-h { display: none; }
 .rate-head { display: flex; flex-direction: column; gap: 0; }
 .big.rate:not(.up):not(.down) { color: color-mix(in srgb, var(--content-high), var(--content-medium)); } /* 보합 숫자 */
 .big.rate { display: inline-flex; align-items: center; gap: 4px; font: var(--heading-h4); letter-spacing: var(--heading-h4-tracking); }
@@ -350,6 +351,7 @@ main:has(> .nf) { display: flex; flex-direction: column; }
   .tile .rate { gap: 1px; }
   /* 이번 주 변동률 카드: 왼쪽에 지역·숫자, 오른쪽에 그래프. '인천 데이터 미반영' 같은 보조 문구는 지역명 아래로 */
   .rcard { display: grid; grid-template-columns: minmax(112px, auto) minmax(0, 1fr); grid-template-areas: 'h g' 'r g'; column-gap: var(--space-4); row-gap: var(--space-3); align-items: start; }
+  .cards { grid-template-columns: 1fr; } /* 481~600px에서 카드가 2열로 갈라지던 것 막기 */
   .cards:has(> .rcard) { margin-top: var(--space-6); } /* 필터와 첫 카드(서울) 사이 여백 */
   .rcard .card-h { grid-area: h; flex-direction: column; align-items: flex-start; gap: 0; }
   .rcard .rate-head { grid-area: r; align-self: end; }
@@ -363,5 +365,10 @@ main:has(> .nf) { display: flex; flex-direction: column; }
   .srow .top:not(.static) { -webkit-tap-highlight-color: transparent; transition: background-color 0.15s ease;
     /* 글자 위치는 그대로 두고, 어두워지는 영역만 좌우로 조금 넓힌다 */
     width: calc(100% + 2 * var(--space-2)); margin-inline: calc(-1 * var(--space-2)); padding-inline: var(--space-2); }
-  .srow .top:not(.static):hover, .srow .top:not(.static):active { background: var(--surface-medium); }
+  /* 폰에서는 탭한 뒤 :hover가 남아 색이 켜진 채로 있으므로, 누르는 동안(:active)만 어둡게. 마우스가 있는 기기만 호버 허용 */
+  .srow .top:not(.static):active { background: var(--surface-medium); }
+  @media (hover: hover) { .srow .top:not(.static):hover { background: var(--surface-medium); } }
+  /* 변동률 그래프: 왼쪽은 투명하게 시작해 오른쪽으로 갈수록 채워, 왼쪽 글자와 경계가 안 보이게 */
+  .rcard .spark .area-v { display: none; }
+  .rcard .spark .area-h { display: inline; }
 }

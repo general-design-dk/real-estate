@@ -24,6 +24,7 @@ export function Spark({ values, color = 'currentColor', zero = true, className =
   const sh = shape ?? sparkShape(values, zero);
   const y = (f: number) => (30 - f * 28).toFixed(2);
   const pts = sh.pts.map(([x, f]) => `${(x * 100).toFixed(2)},${y(f)}`).join(' ');
+  const poly = `${pts.split(' ')[0].split(',')[0]},32 ${pts} ${pts.split(' ').at(-1)!.split(',')[0]},32`;
   return (
     <svg className={`spark ${className}`} viewBox="0 0 100 32" preserveAspectRatio="none" aria-hidden>
       {zero && <line x1="0" x2="100" y1={y(sh.zero)} y2={y(sh.zero)} stroke="var(--border-default)" vectorEffect="non-scaling-stroke" />}
@@ -34,9 +35,15 @@ export function Spark({ values, color = 'currentColor', zero = true, className =
               <stop offset="0%" stopColor={color} stopOpacity="0.22" />
               <stop offset="100%" stopColor={color} stopOpacity="0" />
             </linearGradient>
+            {/* 모바일 변동률 카드용: 왼쪽에서 오른쪽으로 진해짐 (CSS로 둘 중 하나만 보임) */}
+            <linearGradient id={`${gid}h`} x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stopColor={color} stopOpacity="0" />
+              <stop offset="100%" stopColor={color} stopOpacity="0.22" />
+            </linearGradient>
           </defs>
           {/* 선 아래를 바닥까지 채우는 영역 */}
-          <polygon points={`${pts.split(' ')[0].split(',')[0]},32 ${pts} ${pts.split(' ').at(-1)!.split(',')[0]},32`} fill={`url(#${gid})`} />
+          <polygon className="area-v" points={poly} fill={`url(#${gid})`} />
+          <polygon className="area-h" points={poly} fill={`url(#${gid}h)`} />
         </>
       )}
       <polyline points={pts} fill="none" stroke={color} strokeWidth="1.6" vectorEffect="non-scaling-stroke" />
