@@ -1,5 +1,6 @@
 // 파이프라인 공통: 환경변수, HTTP, Supabase(service role) 읽기·쓰기, 수집 상태 기록
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import { gunzipSync } from 'node:zlib';
 
 export const env = (k: string, required = true): string => {
   const v = process.env[k]?.trim() ?? '';
@@ -13,14 +14,30 @@ export const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 // GitHub 서버에서 국내 기관으로 가는 연결이 간헐적으로 끊긴다 → 점점 길게 쉬며 다시 시도한다
 const BACKOFF = [2000, 5000, 10000, 20000];
 
+// 국내 공공 API는 해외(GitHub) 서버에서 막혀서, USE_KR_RELAY=1이면 사이트의 서울 리전 중계 함수(/api/relay)를 거친다
+const RELAY_HOSTS = new Set(['www.reb.or.kr', 'kosis.kr', 'apis.data.go.kr', 'ecos.bok.or.kr']);
+const useRelay = (url: string) => process.env.USE_KR_RELAY === '1' && has('SITE_URL') && has('REVALIDATE_TOKEN') && RELAY_HOSTS.has(new URL(url).hostname);
+
+async function fetchText(url: string, timeout: number): Promise<string> {
+  if (!useRelay(url)) {
+    const res = await fetch(url, { signal: AbortSignal.timeout(timeout) });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return await res.text();
+  }
+  const relay = `${env('SITE_URL').replace(/\/$/, '')}/api/relay?u=${encodeURIComponent(url)}`;
+  const res = await fetch(relay, { headers: { authorization: `Bearer ${env('REVALIDATE_TOKEN')}` }, signal: AbortSignal.timeout(Math.max(timeout, 60000)) });
+  const buf = Buffer.from(await res.arrayBuffer());
+  const text = res.headers.get('x-relay-gzip') === '1' ? gunzipSync(buf).toString('utf8') : buf.toString('utf8');
+  if (!res.ok) throw new Error(`중계 HTTP ${res.status}${res.headers.get('x-relay-status') ? ` (원 응답 ${res.headers.get('x-relay-status')})` : ''}: ${text.slice(0, 120)}`);
+  return text;
+}
+
 /** 타임아웃·재시도 붙인 fetch. 키가 들어간 URL은 로그에 남기지 않는다. */
 export async function get(url: string, { tries = BACKOFF.length + 1, timeout = 30000, label = '' } = {}): Promise<string> {
   let last: unknown;
   for (let i = 0; i < tries; i++) {
     try {
-      const res = await fetch(url, { signal: AbortSignal.timeout(timeout) });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      return await res.text();
+      return await fetchText(url, timeout);
     } catch (e) {
       last = e;
       if (i < tries - 1) await sleep(BACKOFF[Math.min(i, BACKOFF.length - 1)]);

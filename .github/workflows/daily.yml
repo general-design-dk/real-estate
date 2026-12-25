@@ -33,6 +33,8 @@ jobs:
           NAVER_CLIENT_ID: ${{ secrets.NAVER_CLIENT_ID }}
           NAVER_CLIENT_SECRET: ${{ secrets.NAVER_CLIENT_SECRET }}
           SITE_URL: ${{ vars.SITE_URL }}
+          # 국내 공공 API는 GitHub(해외) 서버에서 막혀 사이트의 서울 리전 중계(/api/relay)를 거친다
+          USE_KR_RELAY: '1'
           REVALIDATE_TOKEN: ${{ secrets.REVALIDATE_TOKEN }}
           RONE_TBL_SALE_W: ${{ vars.RONE_TBL_SALE_W }}
           RONE_TBL_JEONSE_W: ${{ vars.RONE_TBL_JEONSE_W }}
