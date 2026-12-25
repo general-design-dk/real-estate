@@ -3,8 +3,8 @@ export const SITE = {
   name: '쇼미더부동산',
   url: 'https://budongsan.app',
   owner: 'General design',
-  /** 구글 태그 관리자 컨테이너 ID(공개값). NEXT_PUBLIC_GTM_ID가 있으면 그 값이 우선 */
-  gtm: 'GTM-WQWLP37B',
+  /** GA4 측정 ID(공개값). NEXT_PUBLIC_GA_ID가 있으면 그 값이 우선 */
+  ga: 'G-LDHK2XL619',
   instagram: 'https://www.instagram.com/designer___dk/',
   threads: 'https://www.threads.com/@designer___dk',
 };

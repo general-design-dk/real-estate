@@ -1,11 +1,11 @@
-// 방문 분석. 구글 태그 관리자(GTM) 컨테이너를 붙이고, GA4 등 실제 태그는 GTM 화면에서 관리한다.
-// GTM이 없고 GA 측정 ID(NEXT_PUBLIC_GA_ID)만 있으면 GA4를 바로 붙인다. 개발 서버(npm run dev)에서는 붙이지 않는다
+// 방문 분석. GA4를 바로 붙인다(측정 ID는 SITE.ga, NEXT_PUBLIC_GA_ID가 있으면 우선).
+// 구글 태그 관리자로 옮길 때는 NEXT_PUBLIC_GTM_ID를 넣으면 GTM 컨테이너를 대신 붙인다. 개발 서버(npm run dev)에서는 붙이지 않는다
 import Script from 'next/script';
 import { SITE } from '@/lib/site';
 
 const PROD = process.env.NODE_ENV === 'production';
-export const GTM_ID = process.env.NEXT_PUBLIC_GTM_ID || SITE.gtm;
-export const GA_ID = process.env.NEXT_PUBLIC_GA_ID ?? '';
+export const GTM_ID = process.env.NEXT_PUBLIC_GTM_ID ?? '';
+export const GA_ID = process.env.NEXT_PUBLIC_GA_ID || SITE.ga;
 
 export function Analytics() {
   if (!PROD) return null;
